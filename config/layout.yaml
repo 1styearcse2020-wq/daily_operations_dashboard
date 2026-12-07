@@ -1,0 +1,79 @@
+# Which reports appear on which screen.
+#
+# Each report is shown as ONE table, laid out like the daily report image
+# (title, columns and colours come from the report's "table:" block in
+# config/queries.yaml). Graphs are not shown any more.
+#
+# To MOVE a report to another screen, cut its "- report:" block and paste it under
+# the other screen. To show it on two screens, copy it. No page code changes.
+#
+#   report:  a report id from config/queries.yaml (task_performance, task_day,
+#            task_night, nonfield_order, ...)
+#   graphs:  optional, normally left out. Graph ids drawn under the table:
+#              volume_by_node, failed_by_node, ftd_vs_mtd,
+#              failed_pct_ftd_vs_mtd, latency_distribution (summary reports only),
+#              status_breakdown, hourly_trend (need status_column / timestamp_column)
+#
+# Built-in screens: overview, db_monitoring, detailed_data,
+# source_health, report_breakdown, nokia_live.
+#
+# To ADD a new screen, add a key under "screens" with a title (and optionally a
+# Material icon name). It appears in the sidebar automatically.
+#   section: the side-panel group it is listed under (e.g. Nokia OSS)
+#   view:    tabs (one tab per report) or stacked (all tables on one page, default)
+#   ticket_reports: ticket_ageing / ticket_category (from the raw ticket export)
+#
+#   night_shift:
+#     title: Night shift
+#     icon: dark_mode
+#     reports:
+#       - report: task_night
+
+screens:
+  overview:
+    # Key figures and report fetch status; the report tables are on Nokia Dashboards.
+    reports: []
+
+  # ---- Nokia OSS section of the side panel ------------------------------------
+  nokia_dashboards:
+    title: Nokia Dashboards
+    section: Nokia OSS
+    icon: dashboard
+    view: stacked         # all four tables on one page
+    reports:
+      - report: task_performance
+      - report: task_day
+      - report: task_night
+      - report: nonfield_order
+    # Built from the raw ticket export (config/ticket_reports.yaml), shown below the tables:
+    #   ticket_ageing    ageing range x resolver group for D-1, with Automation %
+    #   ticket_category  tickets per resolver category, one column per stored day
+    ticket_reports: [ticket_ageing, ticket_category]
+
+  nokia_live:
+    # Nokia OSS > Nokia Live: live reports, refreshed often (refresh_frequency in
+    # config/queries.yaml). Page title, section and icon are fixed (built-in page).
+    reports:
+      - report: cdfee
+      - report: order_count
+      - report: non_field_orders
+
+  report_breakdown:
+    # Reports offered in the Report Breakdown picker (one table at a time, with download).
+    reports:
+      - report: task_performance
+      - report: task_day
+      - report: task_night
+      - report: nonfield_order
+      - report: cdfee
+      - report: order_count
+      - report: non_field_orders
+
+  db_monitoring:
+    reports: []
+
+  detailed_data:
+    reports: []
+
+  source_health:
+    reports: []

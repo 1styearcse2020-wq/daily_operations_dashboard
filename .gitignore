@@ -1,0 +1,16 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+logs/*
+!logs/.gitkeep
+data/*
+!data/.gitkeep
+.streamlit/secrets.toml
+# Repush script: DB password files and its CSV output
+connections/*
+!connections/README.md
+reports/repush/*.csv

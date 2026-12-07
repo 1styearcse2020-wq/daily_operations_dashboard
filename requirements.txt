@@ -1,0 +1,16 @@
+# Python 3.12
+streamlit>=1.50,<2
+pandas>=2.2
+plotly>=5.22
+SQLAlchemy>=2.0.30,<2.2
+oracledb>=2.3          # used by the original backend (thin mode)
+requests>=2.31          # FlowOne API (repush script)
+cx_Oracle>=8.3; python_version < "3.12"   # repush script (scripts/atom_nokia_repush.py); needs the Oracle client
+PyYAML>=6.0
+tzdata>=2024.1         # IANA timezone data for zoneinfo on Windows
+openpyxl>=3.1          # reads the RITM ticket export (.xlsx)
+pytest>=8.0
+
+# Optional, install only if you need them:
+# PyMySQL>=1.1         # type: mysql sources
+# psycopg[binary]>=3.2 # type: postgresql sources

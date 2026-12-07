@@ -1,0 +1,14 @@
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = false
+# No "Deploy" button or menu, even for the moment before the theme CSS loads
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#E40000"     # brand colour for Streamlit widgets (radio, checkbox, focus); match theme.yaml colors.primary
+backgroundColor = "#F4F5F7"  # page background before the theme CSS loads; match colors.page_bg

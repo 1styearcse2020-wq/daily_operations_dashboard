@@ -1,0 +1,69 @@
+# Nokia Jobs: the jobs this application runs on a schedule, and where their
+# results are recorded (Nokia OSS > Nokia Jobs, and the Nokia OSS card on the Overview).
+#
+# The job code is in src/job_tasks.py (one function per task). The scheduler
+# (src/job_runner.py) starts with the app, runs each job when its schedule says so,
+# or when a user with View & edit presses Run now, and records every run.
+#
+# ---- jobs: one entry per job ---------------------------------------------------
+#   id:        unique id (letters, digits, _ . -); shown under the name
+#   name:      shown on the page
+#   type:      cron (runs on its schedule) or automated (automation; on its own
+#              schedule or only on demand with Run now)
+#   schedule:  5-field cron expression: minute hour day-of-month month day-of-week
+#              e.g. "*/15 * * * *" every 15 min, "0 6 * * *" daily 06:00,
+#              "0 9 * * 1-6" Mon-Sat 09:00. Required for type: cron. Leave out for a
+#              job that only runs with Run now (it is never reported as missed).
+#   task:      the function in src/job_tasks.py (default: the id)
+#   options:   settings passed to the task
+#   timeout_minutes: a run with no result after this is shown as Failed (default 60)
+#   program:   the program it belongs to (default Nokia OSS)
+#   enabled:   false: never run, shown as Disabled
+#
+# A scheduled start that could not run (the app was stopped, or more than
+# grace_minutes late) is not run late: the page shows the job as Missed.
+
+grace_minutes: 15
+
+scheduler:
+  enabled: true          # false: the app does not run any job (the page still shows results)
+  poll_seconds: 20       # how often the scheduler checks for due jobs and Run now requests
+
+record:
+  file: job_runs.csv     # in the CSV folder (data/); or a full path
+  keep_days: 30          # the job_runs_prune job removes older runs
+  lookback_days: 7       # Run history shows this many days
+
+jobs:
+  - id: nokia_reports_load
+    name: Nokia daily reports load
+    type: cron
+    schedule: "15 6 * * *"
+    description: Loads the four Nokia daily reports (CSV files, or the DB when due) and fails if one does not load.
+    options:
+      force: false       # true: query the DB every run, ignoring app.refresh_frequency (DB mode)
+
+  - id: report_history_prune
+    name: Report history clean-up
+    type: cron
+    schedule: "30 1 * * *"
+    description: Deletes D-1 history folders older than app.history_keep_days.
+
+  - id: job_runs_prune
+    name: Job run record clean-up
+    type: cron
+    schedule: "45 1 * * *"
+    description: Removes runs older than record.keep_days from the run record.
+
+  - id: scheduler_heartbeat
+    name: Scheduler heartbeat
+    type: automated
+    schedule: "0 * * * *"
+    description: Succeeds every hour; a Missed heartbeat means the app was down.
+
+  - id: atom_nokia_recon
+    name: Atom vs Nokia reconciliation and FlowOne repush
+    type: automated
+    inputs: datetime_range   # Run now asks for From and To; no schedule
+    timeout_minutes: 240
+    description: Atom orders missing in Nokia between From and To are pushed again to FlowOne (connection settings come from environment variables; CSVs in reports/repush/).

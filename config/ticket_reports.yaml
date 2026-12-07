@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# Nokia ticket reports, built from the raw ticket export (src/ticket_reports.py)
+# ---------------------------------------------------------------------------
+# The export arrives by email each day. For now, save the attachment in the
+# source folder below (e.g. data/RITM Report_25_nov.xlsx). The newest matching
+# file is used. Later the Outlook reader (config/email_rules.yaml) can save it there.
+#
+# Added columns (same as the Excel sheet):
+#   Ageing Minute     = (closed - opened) x 1440                 =(D2-C2)*1440
+#   Ageing_Range      = first range below whose "above" the minutes exceed
+#   Resolver Category = text of resolver_text between "))" and the first "."
+#                       (blank or a formula error -> Automation)
+#
+# Reports (placed on screens in config/layout.yaml, "ticket_reports:"):
+#   ticket_ageing    Ageing_Range x Resolver Group for tickets OPENED on D-1,
+#                    Automation % = <automation_value> tickets / all tickets x 100
+#   ticket_category  tickets per Resolver Category per day. Each day is saved in
+#                    history_folder/<YYYY-MM-DD>.csv and kept, so it builds up
+#                    over the years. Filter on the page: week, month or year.
+#
+# Column names are the headers of the RITM export (RITM Report_25_nov.xlsx).
+# If a header changes, put the new header text here exactly as in the export.
+# ---------------------------------------------------------------------------
+ticket_reports:
+  enabled: true
+
+  source:
+    folder: data
+    file_pattern: "RITM*"               # e.g. "RITM Report_25_nov.xlsx" (.xlsx, .xls or .csv)
+    sheet: 0                            # Excel only: sheet name or position
+    dayfirst: true                      # 25/11/2026 = 25 Nov (text dates only)
+    date_format: null                   # e.g. "%d-%m-%Y %H:%M:%S"; null = detect
+
+  columns:
+    number: Number                                       # column A, ticket number (counted)
+    opened: Opened                                       # column C (also the "Opened" filter = D-1)
+    closed: Resolved Date Time                           # column D
+    resolver_text: Necessary Comments(Customer Visible)  # column K ("...))<category>. ...")
+    resolver_group: Resolver Group                       # column H: Automation / Manual
+
+  automation_value: Automation      # Resolver Group value counted in Automation %
+  automation_category: Automation   # Resolver Category used for blank / error
+  blank_group_as: Manual            # an empty Resolver Group counts as this group
+
+  # Same as the Excel IF, top to bottom. Shown in ascending order.
+  ageing_ranges:
+    - {above: 480, label: ">8Hr"}
+    - {above: 240, label: ">4 Hr"}
+    - {above: 180, label: "3 - 4 Hr"}
+    - {above: 120, label: "2 - 3 Hr"}
+    - {above: 60,  label: "1 Hr - 2 Hr"}
+    - {above: 30,  label: "30 - 1 Hr"}
+    - {above: 15,  label: "15 - 30 Min"}
+    - {from: 0,    label: "0 - 15 Min"}
+
+  ageing_title: "Nokia Ticket Ageing {date:%d-%b-%Y}"
+  category_title: "Nokia Category Wise Tickets {period}"
+
+  history_folder: data/ticket_history  # one file per day: <YYYY-MM-DD>.csv (category, count)
+  history_keep_days: 0                 # 0 = keep every day, for years; never deleted
+  category_view: month                 # filter shown first: week | month | year
+                                       # (week and month: one column per day; year: one per month)
+  date_header_format: "%m/%d/%Y"

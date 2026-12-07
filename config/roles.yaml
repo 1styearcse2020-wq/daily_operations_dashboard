@@ -1,0 +1,67 @@
+# Roles and what each one can see and do, per page and per sub-tab.
+#
+# Levels:  edit = View & edit   view = View only   none = No access
+# Keys:    "*" (default for everything not listed), "<page>", "<page>.<sub-tab>".
+#          A sub-tab uses its own key, then its page's key, then "*".
+#          A page set to none is hidden with all its sub-tabs.
+# Pages and sub-tabs:
+#   overview           programs, kpis, reports
+#   order_status       lookup   (Order Status; edit: Download the order status table)
+#   nokia_live         live
+#   nokia_jobs_v2      repush   (Nokia Jobs > Order Repush; edit: start / cancel a repush, download its results)
+#   nokia_jobs         jobs, results, history   (Nokia Jobs (Backup))   (edit: Run a job now; download job results and the run history)
+#   db_monitoring      sources, queries, details, reports   (edit: Download the rows of a source)
+#   detailed_data      records, raw, reports   (edit: Download the data)
+#   source_health      sources, connections, config, reports
+#   report_breakdown   summary, nodes   (edit: Download the report table)
+#   system_highlights  failed, not_correct   (edit: Refetch failed reports)
+#   user_management    users, roles, audit   (edit: Add and change users, unlock, reset passwords; change role permissions)
+#   data_refresh       refresh, force, database   (edit: Use the Refresh button / Force refresh /
+#                      Fetch reports from database: query the daily reports again, overwrite today's CSV)
+#
+# Admins can change these levels on Users & roles > Roles & responsibilities, which
+# rewrites this file. Every page and button checks the level on the server.
+
+roles:
+  L1:
+    name: L1 Support
+    description: First-line monitoring. Views every page and table; can refresh data. No downloads, refetch
+      or user management.
+    permissions:
+      '*': view
+      user_management: none
+      data_refresh.refresh: edit
+      data_refresh.force: none
+      data_refresh.database: none
+  L2:
+    name: L2 Support
+    description: Investigates escalations. Views everything; can force refresh, refetch failed reports
+      and download data.
+    permissions:
+      '*': view
+      user_management: none
+      db_monitoring.details: edit
+      detailed_data.records: edit
+      detailed_data.raw: edit
+      report_breakdown.nodes: edit
+      system_highlights.failed: edit
+      data_refresh: edit
+      data_refresh.database: none   # Admin only by default; set to edit to allow
+  Automation:
+    name: Automation
+    description: Maintains report conditions and data feeds. Same access as L2.
+    permissions:
+      '*': view
+      user_management: none
+      db_monitoring.details: edit
+      detailed_data.records: edit
+      detailed_data.raw: edit
+      report_breakdown.nodes: edit
+      system_highlights.failed: edit
+      data_refresh: edit
+      data_refresh.database: none   # Admin only by default; set to edit to allow
+  Admin:
+    name: Admin
+    description: Everything, including users, roles and the audit log.
+    permissions:
+      '*': edit

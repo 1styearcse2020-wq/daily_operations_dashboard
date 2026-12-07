@@ -1,0 +1,88 @@
+# Example white-label theme (no brand). Select with THEME=neutral in .env.
+brand:
+  name: "Neutral"
+  product_name: "Daily Operations Dashboard"
+  footer_left: "Daily Operations Dashboard"
+  footer_right: ""
+  logo: ""
+  logo_icon: ""
+  page_icon: ""
+
+# Sign-in screen text ({idle_minutes} is filled from config/auth.yaml)
+login:
+  headline: "Monitoring Platform"
+  points:
+    - "Authorised users only"
+    - "You're logged out after {idle_minutes} minutes of inactivity"
+    - "Sign-ins and changes are recorded in the audit log"
+  help: "Forgot your password or locked out? Connect with Administrator."
+  footer_right: "Secure connection · Unauthorised access is prohibited"
+
+fonts:
+  family: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  import_url: ""
+
+colors:
+  primary: "#2457C5"
+  primary_dark: "#1B3F8F"
+  primary_soft: "#E8EEFA"
+  on_primary: "#FFFFFF"
+  header_bg: "#1B2A41"
+  header_fg: "#FFFFFF"
+  page_bg: "#F5F6F8"
+  surface: "#FFFFFF"
+  surface_alt: "#F5F6F8"
+  border: "#E2E5EA"
+  border_strong: "#CBD0D8"
+  text: "#16191F"
+  text_secondary: "#363B45"
+  text_muted: "#5A606B"
+  footer_bg: "#1B2A41"
+  footer_fg: "#D3D8E0"
+
+status:
+  healthy: "#13542F"
+  healthy_bg: "#E8F6EE"
+  failed: "#8A0017"
+  failed_bg: "#FDECEC"
+  failed_mark: "#C8001A"
+  warning: "#4D3600"
+  warning_bg: "#FFF4D6"
+  warning_mark: "#E5A50A"
+  info: "#0B3D91"
+  info_bg: "#E8F0FC"
+  disabled: "#3A3F4A"
+  disabled_bg: "#EEF0F4"
+
+charts:
+  series: ["#2457C5", "#EB6834", "#1BAF7A", "#EDA100", "#E87BA4", "#008300", "#6250D6", "#8A8F98"]
+  healthy: "#1E8E4E"
+  failed: "#C8001A"
+  warning: "#E5A50A"
+  neutral: "#B8BCC6"
+  grid: "rgba(90, 96, 112, 0.18)"
+  text: "#363B45"
+
+# Daily report tables: title bar, header row, and the green / orange / yellow cells
+# (CSS variables --report-*). Same look as the daily report images.
+report:
+  title_bg: "#2E86C1"
+  title_fg: "#111111"
+  head_bg: "#BDD7EE"
+  head_fg: "#111111"
+  cell_bg: "#FFFFFF"
+  cell_fg: "#111111"
+  grid: "#1A1D23"
+  good_bg: "#2DB463"       # green: on track
+  good_fg: "#0B2615"
+  warn_bg: "#FFB547"       # orange: needs a look
+  warn_fg: "#3D2600"
+  month_bg: "#FFF200"      # yellow: month row highlight (Non-field report)
+  month_fg: "#2B2600"
+  foot_bg: "#BDD7EE"
+  foot_fg: "#111111"
+
+radius:
+  card: "10px"
+  control: "6px"
+  pill: "10px"

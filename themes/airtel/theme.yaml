@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+# Theme pack: Airtel
+# ---------------------------------------------------------------------------
+# A theme pack is this folder: theme.yaml (brand + design tokens), theme.css
+# (all component styling, written only against the tokens) and assets/.
+# White label: copy this folder to themes/<brand>/, change the values, logos
+# and (optionally) theme.css, then set THEME=<brand> in .env.
+# Python code never hard-codes a colour, font or brand string.
+# ---------------------------------------------------------------------------
+brand:
+  name: "Airtel"
+  product_name: "Daily Operations Dashboard"
+  footer_left: "© 2026 Bharti Airtel Ltd. Order Operations"
+  footer_right: "Daily Operations Dashboard"
+  logo: "assets/logo.png"            # sidebar logo (wide)
+  logo_icon: "assets/logo-icon.png"  # collapsed sidebar + browser tab
+  page_icon: "assets/logo-icon.png"
+
+# Sign-in screen text ({idle_minutes} is filled from config/auth.yaml)
+login:
+  headline: "Monitoring Platform"
+  points:
+    - "Authorised Airtel users only"
+    - "You're logged out after {idle_minutes} minutes of inactivity"
+    - "Sign-ins and changes are recorded in the audit log"
+  help: "Forgot your password or locked out? Connect with Administrator."
+  footer_right: "Secure connection · Unauthorised access is prohibited"
+
+fonts:
+  family: "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
+  # Optional web font. Leave empty for offline / locked-down networks.
+  import_url: "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap"
+
+# Every token below becomes a CSS variable: colors.primary -> --color-primary
+colors:
+  primary: "#E40000"          # brand red: header, primary buttons, active nav
+  primary_dark: "#C8001A"     # page titles, links
+  primary_soft: "#FDECEC"     # active nav background
+  on_primary: "#FFFFFF"       # text on primary
+  header_bg: "#E40000"
+  header_fg: "#FFFFFF"
+  page_bg: "#F4F5F7"
+  surface: "#FFFFFF"
+  surface_alt: "#F4F5F7"
+  border: "#E3E5EA"
+  border_strong: "#CDD1D8"
+  text: "#1A1D23"
+  text_secondary: "#3A3F4A"
+  text_muted: "#5B6170"
+  footer_bg: "#1A1D23"
+  footer_fg: "#D5D8DE"
+
+# Status colours: mark/text colour + soft background for pills.
+status:
+  healthy: "#13542F"
+  healthy_bg: "#E8F6EE"
+  failed: "#8A0017"
+  failed_bg: "#FDECEC"
+  failed_mark: "#C8001A"      # outlines and chart marks for failures
+  warning: "#4D3600"
+  warning_bg: "#FFF4D6"
+  warning_mark: "#E5A50A"
+  info: "#0B3D91"
+  info_bg: "#E8F0FC"
+  disabled: "#3A3F4A"
+  disabled_bg: "#EEF0F4"
+
+charts:
+  # Fixed categorical order (never cycled); first entry is the default bar colour.
+  series: ["#1F5FBF", "#EB6834", "#1BAF7A", "#EDA100", "#E87BA4", "#008300", "#6250D6", "#8A8F98"]
+  healthy: "#1E8E4E"
+  failed: "#C8001A"
+  warning: "#E5A50A"
+  neutral: "#B8BCC6"
+  grid: "rgba(90, 96, 112, 0.18)"
+  text: "#3A3F4A"
+
+# Daily report tables: title bar, header row, and the green / orange / yellow cells
+# (CSS variables --report-*). Same look as the daily report images.
+report:
+  title_bg: "#2E86C1"
+  title_fg: "#111111"
+  head_bg: "#BDD7EE"
+  head_fg: "#111111"
+  cell_bg: "#FFFFFF"
+  cell_fg: "#111111"
+  grid: "#1A1D23"
+  good_bg: "#2DB463"       # green: on track
+  good_fg: "#0B2615"
+  warn_bg: "#FFB547"       # orange: needs a look
+  warn_fg: "#3D2600"
+  month_bg: "#FFF200"      # yellow: month row highlight (Non-field report)
+  month_fg: "#2B2600"
+  foot_bg: "#BDD7EE"
+  foot_fg: "#111111"
+
+radius:
+  card: "12px"
+  control: "8px"
+  pill: "12px"

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles and responsibilities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<!--
+  Design proposal: roles and responsibilities (to review before any code change).
+  Built on the finalized Users & roles screen in airtel-oss-designs.html: same
+  side panel, header, tabs, table and right-hand drawer. Only the parts about
+  roles and responsibilities are new.
+-->
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#B8001F}
+button,input,select{font-family:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid #E40000;outline-offset:1px}
+.root{height:100vh;display:flex;font-family:'Source Sans 3',system-ui,sans-serif;color:#1A1D23;background:#F4F5F7;overflow:hidden}
+.col{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100vh}
+.body{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column}
+.tabs{flex:0 0 auto;background:#FFFFFF;border-bottom:1px solid #E3E5EA;overflow-x:auto}
+.tabs>div{max-width:1360px;margin:0 auto;padding:0 24px;display:flex;gap:28px}
+.tabs button{height:52px;padding:0 2px;background:none;border:0;cursor:pointer;font-size:15px;white-space:nowrap;color:#3A3F4A;border-bottom:3px solid transparent;font-weight:600}
+.tabs button[aria-pressed="true"]{color:#C8001A;border-bottom-color:#E40000;font-weight:700}
+main{flex:1 1 auto;min-height:0;overflow-y:auto}
+.wrap{max-width:1360px;margin:0 auto;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:28px;font-weight:800;color:#C8001A}
+.sub{margin:0;font-size:15px;color:#5B6170}
+.btn{height:44px;padding:0 18px;border:1px solid #CDD1D8;border-radius:8px;background:#FFFFFF;color:#1A1D23;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.red{border:0;background:#E40000;color:#FFFFFF}
+.btn.sm{height:38px;padding:0 14px;font-size:14px}
+.btn.link{border:0;background:none;color:#B8001F;padding:0;height:auto;text-decoration:underline;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{background:#FFFFFF;border:1px solid #E3E5EA;border-top:3px solid #E40000;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.stat span:first-child{font-size:14px;color:#5B6170;font-weight:600}
+.stat span:last-child{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:700;color:#3A3F4A;display:flex;justify-content:space-between;gap:8px}
+.field label small{font-weight:400;font-size:13px;color:#5B6170}
+.field input,.field select{height:44px;border:1px solid #CDD1D8;border-radius:8px;padding:0 12px;font-size:15px;background:#FFFFFF;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E3E5EA;border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead tr{background:#F7F8FA;text-align:left;color:#3A3F4A}
+th{padding:12px 16px;font-weight:700;border-bottom:1px solid #E3E5EA;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid #EEF0F4}
+.pill{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.r-Admin{background:#FDECEC;color:#8A0017}.r-L1{background:#E8F0FC;color:#0B3D91}.r-L2{background:#EEE8FC;color:#4A2A9C}.r-Automation{background:#E6F5F4;color:#0E5A55}
+.s-Active{background:#E8F6EE;color:#13542F}.s-Locked{background:#FDECEC;color:#8A0017}.s-Must{background:#FFF4D6;color:#4D3600}
+.resp-default{background:#EEF0F4;color:#3A3F4A}.resp-custom{background:#FFF4D6;color:#4D3600}
+.avatar{width:36px;height:36px;border-radius:50%;background:#EEF0F4;color:#3A3F4A;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.who{display:flex;align-items:center;gap:12px}
+.who span.n{display:flex;flex-direction:column;line-height:1.3}
+.who small{color:#5B6170;font-size:14px}
+
+/* drawer (same as finalized, wider to fit the checkboxes) */
+.scrim{position:absolute;inset:0;background:rgba(26,29,35,.45);z-index:40;display:flex;justify-content:flex-end}
+.drawer{width:100%;max-width:720px;height:100%;background:#FFFFFF;box-shadow:-8px 0 24px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.dh{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 16px 24px;border-bottom:1px solid #E3E5EA}
+.dh h2{margin:0;font-size:20px;font-weight:800}
+.x{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#3A3F4A;cursor:pointer;font-size:24px}
+.db{flex:1 1 auto;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:22px}
+.df{flex:0 0 auto;display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid #E3E5EA}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.legend{font-size:15px;font-weight:700;color:#3A3F4A;margin:0}
+.roles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ropt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:10px;background:#FFFFFF;cursor:pointer;border:1px solid #CDD1D8}
+.ropt[aria-pressed="true"]{border:2px solid #E40000;padding:11px 13px}
+.ropt .dot{width:20px;height:20px;border-radius:50%;flex:0 0 auto;margin-top:2px;box-sizing:border-box;border:2px solid #8E929B}
+.ropt[aria-pressed="true"] .dot{border:6px solid #E40000}
+.ropt strong{font-size:16px;font-weight:700;color:#1A1D23}
+.ropt span.d{font-size:13.5px;line-height:1.4;color:#5B6170}
+.ropt[disabled]{cursor:not-allowed;opacity:.6}
+.temp{background:#FFF4D6;border:1px solid #F2D27A;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;color:#4D3600}
+.temp code{font-size:18px;font-weight:700;letter-spacing:1px;background:#FFFFFF;border:1px solid #F2D27A;border-radius:6px;padding:8px 10px;align-self:flex-start}
+.note{margin:0;font-size:14px;line-height:1.5;color:#5B6170}
+
+/* responsibilities checklist */
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+.rhead h3{margin:0;font-size:17px;font-weight:800}
+.resp{border:1px solid #E3E5EA;border-radius:12px;overflow:hidden}
+.resp table{font-size:14.5px}
+.resp th{background:#F7F8FA;padding:10px 12px;font-size:14px}
+.resp td{padding:8px 12px;vertical-align:middle}
+.resp th.c,.resp td.c{text-align:center;width:72px}
+.resp tr.grp td{background:#FBFBFC;font-weight:700;border-top:1px solid #E3E5EA}
+.resp tr.grp .gl{display:flex;align-items:center;gap:8px}
+.resp td.tab{padding-left:40px;color:#1A1D23}
+.resp td.what{color:#5B6170;font-size:13.5px}
+.resp .changed td{background:#FFFBEA}
+.resp .changed td.tab::after{content:"changed";margin-left:8px;font-size:11.5px;font-weight:700;color:#7A5A00;background:#FFF4D6;border-radius:999px;padding:1px 7px}
+.tw{width:26px;height:26px;border:0;background:none;cursor:pointer;color:#3A3F4A;border-radius:6px;font-size:13px}
+.tw:hover{background:#EEF0F4}
+input[type=checkbox]{width:20px;height:20px;accent-color:#E40000;cursor:pointer;margin:0}
+input[type=checkbox][disabled]{cursor:not-allowed}
+.na{color:#B0B4BC}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.summary span{background:#F4F5F7;border-radius:8px;padding:6px 10px;font-size:14px;color:#3A3F4A}
+.summary b{color:#1A1D23}
+.rolecards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.rc{background:#FFFFFF;border:1px solid #E3E5EA;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.rc .top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#5B6170}
+.rc p{margin:0;font-size:14px;line-height:1.45;color:#5B6170}
+.rc .cnt{font-size:13.5px;color:#3A3F4A;border-top:1px solid #EEF0F4;padding-top:8px}
+.map th.role{text-align:center;border-left:1px solid #E3E5EA}
+.map th.vc{text-align:center;font-size:12.5px;color:#5B6170;font-weight:600;padding:6px 8px;background:#FBFBFC}
+.map td.c{width:56px;text-align:center;padding:8px 6px}
+.map td.c.l{border-left:1px solid #EEF0F4}
+.map td.tab{padding-left:40px}
+.map tr.grp td{background:#FBFBFC;font-weight:700;border-top:1px solid #E3E5EA}
+.toast{position:fixed;right:24px;bottom:64px;background:#1A1D23;color:#FFFFFF;border-radius:10px;padding:12px 16px;font-size:15px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ev{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.ev-ok{background:#E8F6EE;color:#13542F}.ev-bad{background:#FDECEC;color:#8A0017}.ev-admin{background:#E8F0FC;color:#0B3D91}.ev-neutral{background:#EEF0F4;color:#3A3F4A}
+
+/* design viewer (not part of the product) */
+.dcv{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;font-family:'Source Sans 3',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dcv-toggle{height:32px;padding:0 14px;border:1px solid #5B6170;border-radius:16px;background:#2A2E36;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.dcv-panel{width:300px;max-width:calc(100vw - 32px);background:#FFFFFF;border:1px solid #E3E5EA;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:8px;display:none;flex-direction:column;gap:2px}
+.dcv.open .dcv-panel{display:flex}
+.dcv-head{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#5B6170;padding:8px 10px 4px}
+.dcv-item{min-height:40px;text-align:left;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#1A1D23;font-size:15px;font-weight:600;cursor:pointer}
+.dcv-item:hover{background:#F4F5F7}
+.dcv-item[aria-current="true"]{background:#FDECEC;color:#C8001A;box-shadow:inset 3px 0 0 #E40000}
+@media (max-width:900px){.stats,.rolecards{grid-template-columns:repeat(2,minmax(0,1fr))}.roles4,.grid2{grid-template-columns:1fr}}
+@media print{.dcv{display:none}}
+</style>
+</head>
+<body>
+<div class="root">
+<aside aria-label="Main navigation" style="flex: 0 0 auto; width: 264px; transition: width 0.2s ease; height: 100vh; background: #FFFFFF; border-right: 1px solid #E3E5EA; display: flex; flex-direction: column; overflow: hidden">
+    <div style="flex: 0 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 24px; border-bottom: 1px solid #E3E5EA; box-sizing: border-box">
+      
+        <img src="data:image/png;base64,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" alt="airtel" style="height: 40px; width: auto; display: block">
+        <button type="button" aria-label="Collapse menu" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #3A3F4A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+      
+      
+    </div>
+    <nav style="flex: 1 1 auto; overflow-y: auto; padding: 12px 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 24px; font-size: 15px; font-weight: 600; color: #1A1D23">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.5"></rect><rect x="3" y="14" width="18" height="6" rx="1.5"></rect><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"></path></svg>
+        
+        <span style="flex: 1">Nokia OSS</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(180deg)"><path d="M6 9l6 6 6-6"></path></svg>
+        
+      </span>
+      
+      <div style="margin: 0 0 6px 34px; border-left: 2px solid #E3E5EA; display: flex; flex-direction: column; gap: 2px">
+        <a href="#" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px 0 20px; margin-right: 12px; font-size: 14px; font-weight: 600; color: #3A3F4A; text-decoration: none">NMS</a>
+      </div>
+      
+      <span style="min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 24px; font-size: 15px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><ellipse cx="12" cy="12" rx="10" ry="4"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"></ellipse></svg><span>HB Atom</span></span>
+      <span style="min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 24px; font-size: 15px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><path d="M7.3 10.9l9.4-4.8M7.3 13.1l9.4 4.8"></path></svg><span>DN</span></span>
+      <span style="min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 24px; font-size: 15px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"></path></svg><span>Seibel</span></span>
+      <div style="margin: 8px 16px 4px; border-top: 1px solid #E3E5EA"></div>
+      <a href="#users" aria-current="page" title="Users &amp; roles" style="min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 24px; font-size: 15px; font-weight: 700; white-space: nowrap; color: #C8001A; background: #FDECEC; box-shadow: inset 3px 0 0 #E40000; text-decoration: none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"></path><circle cx="12" cy="10" r="2.5"></circle><path d="M8 16.2c.8-1.6 2.2-2.4 4-2.4s3.2.8 4 2.4"></path></svg>
+        <span style="flex: 1">Users &amp; roles</span>
+      </a>
+    </nav>
+  </aside>
+  <div class="col">
+<header style="flex: 0 0 auto; height: 64px; background: #E40000; color: #FFFFFF; display: flex; align-items: center; gap: 16px; padding: 0 24px; box-shadow: 0 2px 6px rgba(120, 0, 0, 0.25); position: relative; z-index: 30">
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 16px">
+        <a href="#" title="System highlights: 1 report failed to fetch, 1 report not correct" style="height: 40px; padding: 0 10px 0 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>System Highlights<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFFFFF; color: #C8001A; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span></a>
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+          <span style="width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; color: #C8001A; font-weight: 800; display: flex; align-items: center; justify-content: center">RS</span>
+          <span style="display: flex; flex-direction: column; line-height: 1.2"><strong style="font-weight: 700">Rajvinder Singh</strong><span>Admin</span></span>
+        </span>
+        <a href="#" style="height: 44px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 8px; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+          Logout
+        </a>
+      </div>
+    </header>
+    <div class="body" id="body"></div>
+<footer style="flex: 0 0 auto; min-height: 44px; background: #1A1D23; color: #D5D8DE; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 8px 24px; box-sizing: border-box; font-size: 13px">
+      <span>© 2026 Bharti Airtel Ltd. Order Operations</span>
+      <span>Administration · Changes are recorded in the audit log</span>
+    </footer>
+  </div>
+</div>
+
+<div class="dcv" id="dcv">
+  <div class="dcv-panel" role="menu" aria-label="Design screens">
+    <div class="dcv-head">Roles &amp; responsibilities screens</div>
+    <button type="button" class="dcv-item" data-screen="users">1. Users list</button>
+    <button type="button" class="dcv-item" data-screen="add">2. Add user: pick role, adjust ticks</button>
+    <button type="button" class="dcv-item" data-screen="edit">3. Edit user with custom ticks</button>
+    <button type="button" class="dcv-item" data-screen="roles">4. Role defaults (mapping)</button>
+    <button type="button" class="dcv-item" data-screen="audit">5. Audit log</button>
+  </div>
+  <button type="button" class="dcv-toggle" id="dcv-toggle" aria-expanded="false">Screens</button>
+</div>
+
+<script>
+/* ---------------------------------------------------------------- data */
+// Areas = items in the left side panel. Tabs = the bar under the header.
+// action: what "Action" allows on that tab (null = view only, no action exists).
+const DASH_TABS = [
+  ["overview", "Overview", "Refresh data"],
+  ["completion", "Completion rate", "Download"],
+  ["status", "Order status", "Retry / re-push orders"],
+  ["processing", "Processing time", "Download"],
+  ["report", "Detailed report", "Download and export"],
+];
+const AREAS = [
+  { key: "nms", name: "Nokia OSS · NMS", tabs: DASH_TABS },
+  { key: "hb", name: "HB Atom", tabs: DASH_TABS },
+  { key: "dn", name: "DN", tabs: DASH_TABS },
+  { key: "seibel", name: "Seibel", tabs: DASH_TABS },
+  { key: "hl", name: "System highlights", tabs: [["failed", "Failed to fetch", "Refetch failed reports"], ["notok", "Not correct", null]] },
+  { key: "um", name: "Users & roles", tabs: [["users", "Users", "Add and edit users, unlock, reset passwords"], ["roles", "Roles & responsibilities", "Change role defaults"], ["audit", "Audit log", null]] },
+];
+const KEYS = AREAS.flatMap(a => a.tabs.map(t => `${a.key}.${t[0]}`));
+const ACTIONABLE = k => { const [a, t] = k.split("."); return !!AREAS.find(x => x.key === a).tabs.find(x => x[0] === t)[2]; };
+const DASH = ["nms", "hb", "dn", "seibel"];
+
+// Default responsibilities per role: key -> "view" | "action" (missing = no access)
+function defaults() {
+  const d = { L1: {}, L2: {}, Automation: {}, Admin: {} };
+  for (const a of DASH) for (const [t] of DASH_TABS) {
+    d.L1[`${a}.${t}`] = t === "overview" ? "action" : "view";
+    d.L2[`${a}.${t}`] = ["overview", "status", "report"].includes(t) ? "action" : "view";
+    d.Automation[`${a}.${t}`] = "action";
+  }
+  d.L1["hl.failed"] = "view"; d.L1["hl.notok"] = "view";
+  for (const r of ["L2", "Automation"]) { d[r]["hl.failed"] = "action"; d[r]["hl.notok"] = "view"; }
+  for (const k of KEYS) d.Admin[k] = ACTIONABLE(k) ? "action" : "view";
+  return d;
+}
+let DEF = defaults();
+const ROLES = {
+  L1: "First-line monitoring. Sees every dashboard; refreshes data. No downloads or retries.",
+  L2: "Investigates escalations. Retries orders, downloads reports and refetches failed ones.",
+  Automation: "Maintains report feeds and conditions. Action on every dashboard tab.",
+  Admin: "Everything, including users, role defaults and the audit log.",
+};
+const USERS = [
+  { id: 1, name: "Rajvinder Singh", username: "r.singh", role: "Admin", status: "Active", last: "23-Nov-2026 10:41", self: true },
+  { id: 2, name: "Priya Sharma", username: "p.sharma", role: "L1", status: "Active", last: "23-Nov-2026 09:12" },
+  { id: 3, name: "Amit Verma", username: "a.verma", role: "L2", status: "Active", last: "23-Nov-2026 08:58",
+    custom: { "seibel.overview": null, "seibel.completion": null, "seibel.status": null, "seibel.processing": null, "seibel.report": null, "nms.processing": "action" } },
+  { id: 4, name: "Neha Gupta", username: "n.gupta", role: "Automation", status: "Active", last: "22-Nov-2026 18:20" },
+  { id: 5, name: "Karan Mehta", username: "k.mehta", role: "L1", status: "Locked", last: "22-Nov-2026 09:03" },
+  { id: 6, name: "Sneha Iyer", username: "s.iyer", role: "L2", status: "Must set password", last: "Never" },
+];
+function ticksOf(u) { const t = { ...DEF[u.role] }; for (const k in (u.custom || {})) { if (u.custom[k]) t[k] = u.custom[k]; else delete t[k]; } return t; }
+function diff(ticks, role) { return KEYS.filter(k => (ticks[k] || null) !== (DEF[role][k] || null)); }
+
+/* ---------------------------------------------------------------- state */
+const S = { tab: "users", drawer: null, selId: 3, role: "L2", ticks: {}, open: { nms: true }, toast: null, temp: null,
+            query: "", roleFilter: "all", mapEdits: 0, extraAudit: [], name: "Sneha Iyer", user: "s.iyer" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const initials = n => n.split(" ").map(x => x[0]).join("").slice(0, 2);
+const rolePill = r => `<span class="pill r-${r}">${r}</span>`;
+const statusPill = s => `<span class="pill ${s === "Must set password" ? "s-Must" : "s-" + s}">${s}</span>`;
+
+/* ---------------------------------------------------------------- screens */
+function tabsBar() {
+  const t = [["users", "Users"], ["roles", "Roles & responsibilities"], ["audit", "Audit log"]];
+  return `<nav class="tabs" aria-label="User management sections"><div>${t.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}">${l}</button>`).join("")}</div></nav>`;
+}
+function usersTab() {
+  const q = S.query.toLowerCase();
+  const rows = USERS.filter(u => (S.roleFilter === "all" || u.role === S.roleFilter) && (!q || (u.name + u.username).toLowerCase().includes(q)));
+  return `<div class="stats">${[["Total users", USERS.length], ["Active", USERS.filter(u => u.status === "Active").length], ["Locked", USERS.filter(u => u.status === "Locked").length], ["Awaiting first sign-in", USERS.filter(u => u.status === "Must set password").length]]
+      .map(([l, v]) => `<div class="stat"><span>${l}</span><span>${v}</span></div>`).join("")}</div>
+    <div class="filters"><div class="field" style="flex:1 1 280px"><label for="q">Search<small>Max 50 characters</small></label><input id="q" type="search" maxlength="50" placeholder="Name or username" value="${esc(S.query)}"></div>
+      <div class="field" style="flex:0 1 200px"><label for="rf">Role</label><select id="rf">${["all", ...Object.keys(ROLES)].map(r => `<option value="${r}" ${r === S.roleFilter ? "selected" : ""}>${r === "all" ? "All roles" : r}</option>`).join("")}</select></div></div>
+    <div class="card"><table style="min-width:960px"><thead><tr><th>User</th><th>Role</th><th>Responsibilities</th><th>Status</th><th>Last sign-in</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${rows.map(u => { const n = diff(ticksOf(u), u.role).length;
+      return `<tr><td><div class="who"><span class="avatar">${initials(u.name)}</span><span class="n"><strong>${esc(u.name)}</strong><small>${esc(u.username)}</small></span></div></td>
+        <td>${rolePill(u.role)}</td><td>${n ? `<span class="pill resp-custom" title="Differs from the ${u.role} defaults">Custom · ${n} change${n > 1 ? "s" : ""}</span>` : `<span class="pill resp-default">${u.role} defaults</span>`}</td>
+        <td>${statusPill(u.status)}</td><td style="color:#3A3F4A;font-variant-numeric:tabular-nums">${u.last}</td>
+        <td style="text-align:right"><button type="button" class="btn sm" data-edit="${u.id}">Edit</button></td></tr>`; }).join("")}
+    </tbody></table>${rows.length ? "" : `<p style="margin:0;padding:32px;text-align:center;color:#5B6170">No users match your search.</p>`}</div>`;
+}
+
+/* responsibilities checklist used in Add and Edit */
+function respTable(ticks, role, locked) {
+  const changed = new Set(diff(ticks, role));
+  let rows = "";
+  for (const a of AREAS) {
+    const keys = a.tabs.map(t => `${a.key}.${t[0]}`), act = keys.filter(ACTIONABLE);
+    const v = keys.filter(k => ticks[k]).length, ac = act.filter(k => ticks[k] === "action").length;
+    const open = !!S.open[a.key];
+    const nChanged = keys.filter(k => changed.has(k)).length;
+    rows += `<tr class="grp"><td><span class="gl"><button type="button" class="tw" data-toggle="${a.key}" aria-expanded="${open}" aria-label="${open ? "Hide" : "Show"} tabs of ${esc(a.name)}">${open ? "▾" : "▸"}</button>${esc(a.name)}
+        <span style="font-weight:400;font-size:13px;color:#5B6170">${v ? `${v} of ${keys.length} tabs` : "No access"}${nChanged ? ` · <span style="color:#7A5A00">${nChanged} changed</span>` : ""}</span></span></td>
+      <td class="c"><input type="checkbox" data-grp="${a.key}|view" ${v === keys.length ? "checked" : ""} data-ind="${v > 0 && v < keys.length}" ${locked ? "disabled" : ""} aria-label="View all of ${esc(a.name)}"></td>
+      <td class="c">${act.length ? `<input type="checkbox" data-grp="${a.key}|action" ${ac === act.length ? "checked" : ""} data-ind="${ac > 0 && ac < act.length}" ${locked ? "disabled" : ""} aria-label="Action on all of ${esc(a.name)}">` : `<span class="na">—</span>`}</td><td></td></tr>`;
+    if (open) for (const [t, label, what] of a.tabs) {
+      const k = `${a.key}.${t}`;
+      rows += `<tr class="${changed.has(k) && !locked ? "changed" : ""}"><td class="tab">${esc(label)}</td>
+        <td class="c"><input type="checkbox" data-k="${k}|view" ${ticks[k] ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="View ${esc(a.name)} ${esc(label)}"></td>
+        <td class="c">${what ? `<input type="checkbox" data-k="${k}|action" ${ticks[k] === "action" ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="Action on ${esc(a.name)} ${esc(label)}">` : `<span class="na" title="View only tab">—</span>`}</td>
+        <td class="what">${what ? esc(what) : "View only"}</td></tr>`;
+    }
+  }
+  return `<div class="resp"><table><thead><tr><th>Area and tab</th><th class="c">View</th><th class="c">Action</th><th>Action allows</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function summary(ticks) {
+  const areas = AREAS.filter(a => a.tabs.some(t => ticks[`${a.key}.${t[0]}`])).length;
+  const v = KEYS.filter(k => ticks[k]).length, ac = KEYS.filter(k => ticks[k] === "action").length;
+  return `<div class="summary"><span>Side panel shows <b>${areas} of ${AREAS.length}</b> areas</span><span>View on <b>${v}</b> tabs</span><span>Action on <b>${ac}</b> tabs</span></div>`;
+}
+function drawer() {
+  if (!S.drawer) return "";
+  const isEdit = S.drawer === "edit", u = USERS.find(x => x.id === S.selId);
+  const locked = S.role === "Admin", self = isEdit && u.self;
+  const n = diff(S.ticks, S.role).length;
+  const roleCards = Object.entries(ROLES).map(([r, d]) => `<button type="button" class="ropt" data-role="${r}" aria-pressed="${r === S.role}" ${self ? "disabled" : ""}><span class="dot"></span><span style="display:flex;flex-direction:column;gap:2px"><strong>${r}</strong><span class="d">${esc(d)}</span></span></button>`).join("");
+  const created = S.drawer === "created";
+  return `<div class="scrim"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <div class="dh"><h2 id="dt">${isEdit ? "Edit user" : created ? "User created" : "Add user"}</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="db">
+      ${created ? `<div class="temp"><strong>Temporary password, shown only once</strong><code>${S.temp}</code><span style="font-size:14px">Give it to the user in person or by phone. They must set their own password when they first sign in.</span></div>
+        <p class="note"><b>${esc(S.name)}</b> was created as <b>${S.role}</b> with ${n ? `${n} change${n > 1 ? "s" : ""} from the ${S.role} defaults` : `the ${S.role} defaults`}.</p>${summary(S.ticks)}` : `
+      ${isEdit ? `<div class="who"><span class="avatar" style="width:48px;height:48px;font-size:17px">${initials(u.name)}</span><span class="n"><strong style="font-size:18px">${esc(u.name)}</strong><small>${esc(u.username)} · Last sign-in ${u.last}</small></span></div>`
+        : `<div class="grid2"><div class="field"><label for="an">Full name<small>Max 80 characters</small></label><input id="an" maxlength="80" value="${esc(S.name)}"></div>
+           <div class="field"><label for="au">Username<small>Max 50 characters</small></label><input id="au" maxlength="50" value="${esc(S.user)}"></div>
+           <div class="field" style="grid-column:1/-1"><label for="ae">Work email (optional)<small>Max 254 characters</small></label><input id="ae" type="email" maxlength="254"></div></div>`}
+      <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px"><legend class="legend" style="margin-bottom:10px">1. Role</legend><div class="roles4">${roleCards}</div>
+        ${self ? `<p style="margin:0;font-size:14px;color:#8A0017">You can't change your own role or responsibilities. Another admin has to do it.</p>` : ""}</fieldset>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="rhead"><h3>2. Responsibilities</h3>
+          ${locked ? `<span class="pill resp-default">Admins always have every responsibility</span>`
+            : n ? `<span style="display:flex;gap:10px;align-items:center"><span class="pill resp-custom">Custom · ${n} change${n > 1 ? "s" : ""} from ${S.role} defaults</span><button type="button" class="btn link" data-reset>Reset to ${S.role} defaults</button></span>`
+            : `<span class="pill resp-default">Matches the ${S.role} defaults</span>`}</div>
+        <p class="note">${locked ? "Every box is ticked and can't be changed for an Admin." : `Picking a role pre-ticks its defaults. Tick or untick for this person only. <b>Action</b> also ticks View; unticking View removes Action. Tick an area's row to tick all its tabs.`}</p>
+        ${summary(S.ticks)}
+        ${respTable(S.ticks, S.role, locked || self)}
+      </div>
+      ${isEdit && !u.self ? `<div style="display:flex;flex-direction:column;gap:10px"><span class="legend">Account</span>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn sm" data-reset-pw>Reset password</button><button type="button" class="btn sm" data-toast="${esc(u.name)} has been signed out of all devices.">Sign out of all devices</button><button type="button" class="btn sm" style="border-color:#C8001A;color:#8A0017" data-toast="${esc(u.name)} disabled.">Disable account</button></div></div>` : ""}
+      ${S.temp && isEdit ? `<div class="temp"><strong>Temporary password, shown only once</strong><code>${S.temp}</code></div>` : ""}
+      <p class="note">${isEdit ? "Saving a new role or responsibilities signs this person out of every device, so the change applies straight away. The change is written to the audit log." : "A temporary password is created and shown once. The person must set their own password at first sign-in."}</p>`}
+    </div>
+    <div class="df"><button type="button" class="btn" data-close>${created ? "Done" : "Cancel"}</button>${created ? "" : `<button type="button" class="btn red" data-save>${isEdit ? "Save changes" : "Create user"}</button>`}</div>
+  </section></div>`;
+}
+function rolesTab() {
+  const roles = Object.keys(ROLES);
+  const cards = roles.map(r => { const n = USERS.filter(u => u.role === r).length, c = USERS.filter(u => u.role === r && diff(ticksOf(u), r).length).length;
+    const t = DEF[r]; const v = KEYS.filter(k => t[k]).length, a = KEYS.filter(k => t[k] === "action").length;
+    return `<div class="rc"><div class="top">${rolePill(r)}<span>${n} user${n !== 1 ? "s" : ""}</span></div><p>${esc(ROLES[r])}</p>
+      <div class="cnt">Defaults: view <b>${v}</b> tabs · action on <b>${a}</b>${c ? `<br><span style="color:#7A5A00">${c} user${c > 1 ? "s" : ""} customised</span>` : ""}</div></div>`; }).join("");
+  let rows = "";
+  for (const a of AREAS) {
+    rows += `<tr class="grp"><td colspan="2">${esc(a.name)}</td>${roles.map(() => `<td class="c l"></td><td class="c"></td>`).join("")}</tr>`;
+    for (const [t, label, what] of a.tabs) {
+      const k = `${a.key}.${t}`;
+      rows += `<tr><td class="tab">${esc(label)}</td><td class="what" style="color:#5B6170;font-size:13.5px">${what ? esc(what) : "View only"}</td>${roles.map(r => {
+        const lk = r === "Admin", lv = DEF[r][k];
+        return `<td class="c l"><input type="checkbox" data-map="${r}|${k}|view" ${lv ? "checked" : ""} ${lk ? "disabled" : ""} aria-label="${r} view ${esc(a.name)} ${esc(label)}"></td>
+          <td class="c">${what ? `<input type="checkbox" data-map="${r}|${k}|action" ${lv === "action" ? "checked" : ""} ${lk ? "disabled" : ""} aria-label="${r} action ${esc(a.name)} ${esc(label)}">` : `<span class="na">—</span>`}</td>`; }).join("")}</tr>`;
+    }
+  }
+  return `<div class="rolecards">${cards}</div>
+    <div class="rhead"><h3>Default responsibilities for each role</h3><span style="display:flex;gap:10px;align-items:center">${S.mapEdits ? `<span class="pill resp-custom">${S.mapEdits} unsaved change${S.mapEdits > 1 ? "s" : ""}</span><button type="button" class="btn link" data-map-reset>Discard</button>` : ""}<button type="button" class="btn red" data-map-save>Save defaults</button></span></div>
+    <p class="note">These ticks are pre-selected when you add a user or change their role. People you customised keep their own ticks; people on the defaults get the new ones at their next sign-in. Admin can't be changed.</p>
+    <div class="card map"><table style="min-width:1000px"><thead>
+      <tr><th rowspan="2">Area and tab</th><th rowspan="2">Action allows</th>${roles.map(r => `<th class="role" colspan="2">${rolePill(r)}</th>`).join("")}</tr>
+      <tr>${roles.map(() => `<th class="vc" style="border-left:1px solid #E3E5EA">View</th><th class="vc">Action</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function auditTab() {
+  const rows = S.extraAudit.concat([
+    ["23-Nov-2026 10:41", "r.singh", "Signed in", "Password sign-in", "10.24.8.17", "ok"],
+    ["22-Nov-2026 17:05", "r.singh", "Responsibilities changed", "a.verma (L2): Seibel all tabs removed; NMS Processing time: View → Action", "10.24.8.17", "admin"],
+    ["22-Nov-2026 16:40", "r.singh", "Role defaults changed", "L2: Order status Action added on HB Atom, DN, Seibel", "10.24.8.17", "admin"],
+    ["22-Nov-2026 15:52", "r.singh", "User created", "s.iyer as L2 (L2 defaults), temporary password issued", "10.24.8.17", "admin"],
+    ["22-Nov-2026 09:03", "k.mehta", "Account locked", "5 failed sign-ins in 4 minutes", "10.31.2.56", "bad"],
+    ["21-Nov-2026 18:10", "p.sharma", "Logged out (idle)", "No activity for 15 minutes", "10.24.9.102", "neutral"],
+  ]);
+  return `<div class="card"><table style="min-width:860px"><thead><tr><th>Time</th><th>By</th><th>Event</th><th>Details</th><th>IP address</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td style="white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td><span class="ev ev-${r[5]}">${esc(r[2])}</span></td><td>${esc(r[3])}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function render() {
+  const sub = { users: "Add people, pick their role and tick what they can see and do.", roles: "What each role can see and do by default, per area and tab.", audit: "Sign-ins, lockouts and every admin change, newest first. Kept for 1 year." }[S.tab];
+  document.getElementById("body").innerHTML = tabsBar() + `<main><div class="wrap"><div class="head"><div style="display:flex;flex-direction:column;gap:4px"><h1>User management</h1><p class="sub">${sub}</p></div>
+    ${S.tab === "users" ? `<button type="button" class="btn red" data-add>＋ Add user</button>` : ""}</div>
+    ${S.tab === "users" ? usersTab() : S.tab === "roles" ? rolesTab() : auditTab()}</div></main>` + drawer() + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : "");
+  document.querySelectorAll("[data-ind=true]").forEach(c => c.indeterminate = true);
+}
+function toast(t) { S.toast = t; render(); clearTimeout(toast.h); toast.h = setTimeout(() => { S.toast = null; render(); }, 2800); }
+const tempPw = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < 14; i++) s += a[Math.floor(Math.random() * a.length)]; return s.slice(0, 4) + "-" + s.slice(4, 9) + "-" + s.slice(9); };
+function openAdd(role = "L2") { Object.assign(S, { drawer: "add", role, ticks: { ...DEF[role] }, temp: null, open: { nms: true } }); }
+function openEdit(id) { const u = USERS.find(x => x.id === id); Object.assign(S, { drawer: "edit", selId: id, role: u.role, ticks: ticksOf(u), temp: null, open: u.custom ? { nms: true, seibel: true } : { nms: true } }); }
+function setTick(k, kind, on) {
+  if (kind === "view") { if (on) S.ticks[k] = S.ticks[k] || "view"; else delete S.ticks[k]; }
+  else if (on) S.ticks[k] = "action"; else if (S.ticks[k]) S.ticks[k] = "view";
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { S.tab = d.tab; S.drawer = null; render(); }
+  else if ("add" in d) { openAdd(); render(); }
+  else if (d.edit) { openEdit(+d.edit); render(); }
+  else if ("close" in d) { S.drawer = null; S.temp = null; render(); }
+  else if (d.role && !b.disabled) { S.role = d.role; S.ticks = { ...DEF[d.role] }; render(); }
+  else if ("reset" in d) { S.ticks = { ...DEF[S.role] }; render(); }
+  else if (d.toggle) { S.open[d.toggle] = !S.open[d.toggle]; render(); }
+  else if ("resetPw" in d) { S.temp = tempPw(); render(); }
+  else if (d.toast) toast(d.toast);
+  else if ("save" in d) {
+    const n = diff(S.ticks, S.role);
+    if (S.drawer === "add") { S.drawer = "created"; S.temp = tempPw(); render(); return; }
+    const u = USERS.find(x => x.id === S.selId); u.role = S.role; u.custom = {};
+    for (const k of n) u.custom[k] = S.ticks[k] || null;
+    S.extraAudit.unshift(["23-Nov-2026 10:52", "r.singh", "Responsibilities changed", `${u.username} (${u.role}): ${n.length ? n.length + " change(s) from defaults" : "back to defaults"}; sessions ended`, "10.24.8.17", "admin"]);
+    S.drawer = null; toast(`Saved ${u.name}. They were signed out so the change applies now.`);
+  }
+  else if ("mapSave" in d) { const n = S.mapEdits; S.mapEdits = 0; if (n) S.extraAudit.unshift(["23-Nov-2026 10:55", "r.singh", "Role defaults changed", `${n} change(s)`, "10.24.8.17", "admin"]); toast(n ? `Saved ${n} change(s) to the role defaults.` : "No changes to save."); }
+  else if ("mapReset" in d) { DEF = defaults(); S.mapEdits = 0; render(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target, d = t.dataset;
+  if (d.k) { const [k, kind] = d.k.split("|"); setTick(k, kind, t.checked); render(); }
+  else if (d.grp) { const [a, kind] = d.grp.split("|"); const area = AREAS.find(x => x.key === a);
+    for (const [tb, , what] of area.tabs) if (kind === "view" || what) setTick(`${a}.${tb}`, kind, t.checked); render(); }
+  else if (d.map) { const [r, k, kind] = d.map.split("|"); const m = DEF[r];
+    if (kind === "view") { if (t.checked) m[k] = m[k] || "view"; else delete m[k]; } else if (t.checked) m[k] = "action"; else if (m[k]) m[k] = "view";
+    S.mapEdits++; render(); }
+  else if (t.id === "rf") { S.roleFilter = t.value; render(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { S.query = e.target.value; render(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(S.query.length, S.query.length); }
+  if (e.target.id === "an") S.name = e.target.value;
+  if (e.target.id === "au") S.user = e.target.value;
+});
+
+/* design viewer */
+const dcv = document.getElementById("dcv");
+document.getElementById("dcv-toggle").addEventListener("click", () => dcv.classList.toggle("open"));
+function show(screen) {
+  S.drawer = null; S.temp = null;
+  if (screen === "users") S.tab = "users";
+  if (screen === "add") { S.tab = "users"; openAdd("L2"); S.ticks["nms.processing"] = "action"; S.ticks["hb.processing"] = "action"; }
+  if (screen === "edit") { S.tab = "users"; openEdit(3); }
+  if (screen === "roles") S.tab = "roles";
+  if (screen === "audit") S.tab = "audit";
+  document.querySelectorAll(".dcv-item").forEach(b => b.setAttribute("aria-current", String(b.dataset.screen === screen)));
+  location.hash = screen; render();
+}
+document.querySelectorAll(".dcv-item").forEach(b => b.addEventListener("click", () => { show(b.dataset.screen); dcv.classList.remove("open"); }));
+show(location.hash.slice(1) || "users");
+</script>
+</body>
+</html>

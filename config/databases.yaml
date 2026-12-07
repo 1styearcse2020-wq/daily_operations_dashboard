@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------
+# Database sources
+# ---------------------------------------------------------------------------
+# NEVER put real hosts, usernames or passwords in this file.
+# Every *_env key names an environment variable that is read from .env
+# (or the process environment) at runtime.
+#
+# Supported types: oracle (python-oracledb, required by the existing backend),
+# mysql (needs PyMySQL), postgresql (needs psycopg). Only oracle is used today.
+#
+# Connection resolution order for oracle:
+#   1. dsn_env      -> full easy-connect string "host:port/service" (matches
+#                      the original backend's single DB_DSN value)
+#   2. host_env + port/port_env + service_name_env
+# ---------------------------------------------------------------------------
+databases:
+  ilink_reports_db:
+    display_name: "iLink Reports DB (Oracle)"
+    type: oracle
+    enabled: true
+    dsn_env: ILINK_DB_DSN            # optional; overrides host/port/service when set
+    host_env: ILINK_DB_HOST
+    port_env: ILINK_DB_PORT          # port is read from env so no host details live in YAML
+    port: 1521                       # fallback only, used when ILINK_DB_PORT is not set
+    service_name_env: ILINK_DB_SERVICE
+    username_env: ILINK_DB_USERNAME
+    password_env: ILINK_DB_PASSWORD
+    connection_timeout_seconds: 10
+    query_timeout_seconds: 120       # preserved from original call_timeout = 120000 ms
+    pool_size: 4
+    max_overflow: 2
+    pool_recycle_seconds: 1800
+    options: {}                      # extra driver connect args, e.g. {"expire_time": 2}
+
+  # ---- Order Status page (config/order_status.yaml): one connection per system ----
+  # PLACEHOLDERS: fill in the env variables in .env, then set enabled: true here and on
+  # the system in config/order_status.yaml.
+  siebel_db:
+    display_name: "Siebel (Order Status)"
+    type: oracle                     # TODO: change if Siebel is not Oracle
+    enabled: false
+    dsn_env: SIEBEL_DB_DSN
+    host_env: SIEBEL_DB_HOST
+    port_env: SIEBEL_DB_PORT
+    port: 1521
+    service_name_env: SIEBEL_DB_SERVICE
+    username_env: SIEBEL_DB_USERNAME
+    password_env: SIEBEL_DB_PASSWORD
+    connection_timeout_seconds: 10
+    query_timeout_seconds: 60
+    pool_size: 2
+    max_overflow: 1
+    pool_recycle_seconds: 1800
+
+  atom_db:
+    display_name: "Atom (Order Status)"
+    type: oracle                     # TODO: change if Atom is not Oracle
+    enabled: false
+    dsn_env: ATOM_DB_DSN
+    host_env: ATOM_DB_HOST
+    port_env: ATOM_DB_PORT
+    port: 1521
+    service_name_env: ATOM_DB_SERVICE
+    username_env: ATOM_DB_USERNAME
+    password_env: ATOM_DB_PASSWORD
+    connection_timeout_seconds: 10
+    query_timeout_seconds: 60
+    pool_size: 2
+    max_overflow: 1
+    pool_recycle_seconds: 1800
+
+  nokia_db:
+    display_name: "Nokia (Order Status)"
+    type: oracle                     # TODO: change if Nokia is not Oracle
+    enabled: false
+    dsn_env: NOKIA_DB_DSN
+    host_env: NOKIA_DB_HOST
+    port_env: NOKIA_DB_PORT
+    port: 1521
+    service_name_env: NOKIA_DB_SERVICE
+    username_env: NOKIA_DB_USERNAME
+    password_env: NOKIA_DB_PASSWORD
+    connection_timeout_seconds: 10
+    query_timeout_seconds: 60
+    pool_size: 2
+    max_overflow: 1
+    pool_recycle_seconds: 1800
+
+  airtel_works_db:
+    display_name: "Airtel Works (Order Status)"
+    type: oracle                     # TODO: change if Airtel Works is not Oracle
+    enabled: false
+    dsn_env: AIRTEL_WORKS_DB_DSN
+    host_env: AIRTEL_WORKS_DB_HOST
+    port_env: AIRTEL_WORKS_DB_PORT
+    port: 1521
+    service_name_env: AIRTEL_WORKS_DB_SERVICE
+    username_env: AIRTEL_WORKS_DB_USERNAME
+    password_env: AIRTEL_WORKS_DB_PASSWORD
+    connection_timeout_seconds: 10
+    query_timeout_seconds: 60
+    pool_size: 2
+    max_overflow: 1
+    pool_recycle_seconds: 1800
+
+  # Example of a second source. Disabled; copy and adjust as needed.
+  # example_mysql_db:
+  #   display_name: "Example MySQL"
+  #   type: mysql
+  #   enabled: false
+  #   host_env: EXAMPLE_MYSQL_HOST
+  #   port: 3306
+  #   database_name_env: EXAMPLE_MYSQL_DB
+  #   username_env: EXAMPLE_MYSQL_USERNAME
+  #   password_env: EXAMPLE_MYSQL_PASSWORD
+  #   connection_timeout_seconds: 10
+  #   query_timeout_seconds: 60
+  #   pool_size: 2
+  #   max_overflow: 1

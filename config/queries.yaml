@@ -1,0 +1,418 @@
+# ---------------------------------------------------------------------------
+# Query definitions
+# ---------------------------------------------------------------------------
+# The SQL below is copied unchanged from the original backend (BE Code Sample).
+# The original queries have NO date filter: they return the whole table.
+#
+# Per-query optional settings (all default to "not configured"):
+#   date_filter.enabled  When true, the original SQL is wrapped as
+#                        SELECT * FROM (<sql>) q
+#                        WHERE q.<column> >= :start_of_day AND q.<column> < :end_of_day
+#                        using bind parameters. The column is validated against
+#                        an identifier allowlist (allowed_identifiers below).
+#   timestamp_column     Column used for record_date / record_time and the hourly
+#                        trend. Can be set even when date_filter is disabled.
+#   status_column        Column holding a status; mapped via status_mapping.
+#   count_column         Numeric column holding a count per row (for aggregated
+#                        reports). When null, each row counts as 1.
+#   description_column   Column copied into the standard 'description' field.
+#   reference_column     Column copied into 'raw_reference' (defaults to row number).
+#   in_totals            false = not added to the Overview totals (Day and Night are
+#                        parts of the Overall report; Non-field rows are not records).
+#   table                How the report is shown: ONE table laid out like the daily
+#                        report image (title, columns in order with their headers,
+#                        percent columns, colour rules, fixed highlights). See README
+#                        "Daily report tables".
+#
+# TODO(verify in VS Code): The real column names of these ilink tables are not
+# visible in the original code. Run `python -m src.backend.existing_logic_adapter
+# --describe` to list them, then fill in the TODO fields below.
+# ---------------------------------------------------------------------------
+defaults:
+  max_rows: 50000
+  status_mapping:
+    successful: ["SUCCESS", "SUCCESSFUL", "COMPLETED", "COMPLETE", "CLOSED", "DONE"]
+    failed: ["FAILED", "FAILURE", "ERROR", "REJECTED", "CANCELLED"]
+    pending: ["PENDING", "IN PROGRESS", "IN_PROGRESS", "OPEN", "QUEUED", "WAITING"]
+
+
+# Shared by the three task performance reports (Overall, Day, Night).
+x-task-summary: &task_summary
+  dimension_column: NODES
+  dimension_label: Node
+  total_column: TOTAL
+  failed_column: Failed
+  bucket_columns: ["<1_Sec", "1-5 Sec", "6-10 Sec", "11-15 Sec", "16-30 Sec",
+                   "31-60 Sec", "1-5 Min", "5-30 Min", ">30Min"]
+  metric_columns: ["FTD%", "MTD%", "Failed_FTD%", "Failed_MTD%"]
+  check_total: true
+
+x-task-table: &task_table
+  key_columns: [NODE_TYPE, NODES]          # a row is matched with D-1 on these
+  columns:                                 # data column: header shown (in this order)
+    - NODE_TYPE: Node TYPE
+    - NODES: Nodes
+    - FTD%: FTD%
+    - MTD%: MTD%
+    - <1_Sec: "< 1 Sec"
+    - 1-5 Sec: 1-5 Sec
+    - 6-10 Sec: 6-10 Sec
+    - 11-15 Sec: 11-15 Sec
+    - 16-30 Sec: 16-30 Sec
+    - 31-60 Sec: 31-60 Sec
+    - 1-5 Min: 1-5 Min
+    - 5-30 Min: 5-30 Min
+    - ">30Min": "> 30 Min"
+    - Failed: Failed
+    - Failed_FTD%: Failed FTD%
+    - Failed_MTD%: Failed MTD%
+    - TOTAL: Total
+  percent_columns: ["FTD%", "MTD%", "Failed_FTD%", "Failed_MTD%"]
+  # Row order of the daily report emails (Overall, DAY and NIGHT), whatever order the
+  # database returns. "Node TYPE | Nodes". Rows not listed are shown at the end.
+  row_order:
+    - BRAS | BRAS
+    - GIS | GIS FTTH DB
+    - GIS | GIS
+    - GIS | GIS COPPER DB
+    - IMS | TAS
+    - IMS | HSS_NORTH
+    - IMS | HSS_SOUTH
+    - IMS | ENUM
+    - LDAP | WEST LDAP
+    - LDAP | NORTH LDAP
+    - LDAP | SOUTH LDAP
+    - LEO | NOTIFICATIONB2B
+    - NMS | ZTE NMS
+    - NMS | NORTH EMS
+    - NMS | ALTIPLANO_EMS
+    - NMS | HUAWEI NMS
+    - NMS | SOUTH EMS
+    - NMS | TEJAS
+    - Nokia | UIV
+    - Nokia | FO_DB
+    - Nokia | LIB
+    - SOLACE | NOTIFICATION
+  # Green / orange cells (see README "Daily report tables"):
+  #   FTD%         green when FTD% >= MTD%, else orange
+  #   MTD%         green when today's MTD% >= D-1 MTD%, orange when lower
+  #                (no D-1 yet: same colour as FTD%)
+  #   Failed FTD%  green when Failed FTD% <= Failed MTD%, else orange
+  #   Failed MTD%  orange when today's Failed MTD% > D-1, else green
+  #                (no D-1 yet: same colour as Failed FTD%)
+  colour_rules:
+    ftd_column: FTD%
+    mtd_column: MTD%
+    failed_ftd_column: Failed_FTD%
+    failed_mtd_column: Failed_MTD%
+
+queries:
+  task_performance:
+    display_name: "Nokia Task Performance (Overall)"
+    source: ilink_reports_db
+    category: "Task Performance"
+    enabled: true
+    sql: |
+      SELECT *
+      FROM ilink.TASK_PERFORMANCE_REPORT_NEW
+    parameters: {}
+    # Pre-aggregated report: one row per node. Total = TOTAL, Failed = Failed.
+    # Overall = Day + Night for every count column.
+    report_shape: summary
+    summary: *task_summary
+    table:
+      <<: *task_table
+      title: "NOKIA TASK PERFORMANCE"
+    date_filter:
+      enabled: false
+      column: null
+    timestamp_column: null  # not applicable: summary report has no timestamp column
+    status_column: null
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 50000
+    expected_columns: ["NODE_TYPE", "NODES", "FTD%", "MTD%", "TOTAL", "Failed"]
+    allowed_identifiers: []
+
+  task_day:
+    display_name: "Nokia Day Task Performance"
+    source: ilink_reports_db
+    category: "Task Performance"
+    enabled: true
+    sql: |
+      SELECT *
+      FROM ilink.TASK_PERFORMANCE_DAY_REPORT
+    parameters: {}
+    # Pre-aggregated report: one row per node. Total = TOTAL, Failed = Failed.
+    in_totals: false        # part of the Overall report
+    report_shape: summary
+    summary: *task_summary
+    table:
+      <<: *task_table
+      title: "NOKIA DAY TASK PERFORMANCE"
+    date_filter:
+      enabled: false
+      column: null
+    timestamp_column: null  # not applicable: summary report has no timestamp column
+    status_column: null
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 50000
+    expected_columns: ["NODE_TYPE", "NODES", "FTD%", "MTD%", "TOTAL", "Failed"]
+    allowed_identifiers: []
+
+  task_night:
+    display_name: "Nokia Night Task Performance"
+    source: ilink_reports_db
+    category: "Task Performance"
+    enabled: true
+    sql: |
+      SELECT *
+      FROM ilink.TASK_PERFORMANCE_NIGHT_REPORT
+    parameters: {}
+    # Pre-aggregated report: one row per node. Total = TOTAL, Failed = Failed.
+    in_totals: false        # part of the Overall report
+    report_shape: summary
+    summary: *task_summary
+    table:
+      <<: *task_table
+      title: "NOKIA NIGHT TASK PERFORMANCE"
+    date_filter:
+      enabled: false
+      column: null
+    timestamp_column: null  # not applicable: summary report has no timestamp column
+    status_column: null
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 50000
+    expected_columns: ["NODE_TYPE", "NODES", "FTD%", "MTD%", "TOTAL", "Failed"]
+    allowed_identifiers: []
+
+  nonfield_order:
+    display_name: "Nokia OSS Non Field Order Report"
+    source: ilink_reports_db
+    category: "Orders"
+    enabled: true
+    sql: |
+      SELECT *
+      FROM ilink.nonfield_order_report
+    parameters: {}
+    in_totals: false          # rows are counts and % per action type, not records
+    table:
+      title: "NOKIA OSS NON FIELD ORDER REPORT"
+      key_columns: [ACTION_TYPE]
+      columns:
+        - ACTION_TYPE: ACTION TYPE
+        - <1 Sec: "< 1 Sec"
+        - 1-5 Sec: 1-5 Sec
+        - 6-10 Sec: 6-10 Sec
+        - 11-15 Sec: 11-15 Sec
+        - 16-30 Sec: 16-30 Sec
+        - 31-60 Sec: 31-60 Sec
+        - 1-2 Min: 1-2 Min
+        - 2-5 Min: 2-5 Min
+        - 5-15 Min: 5-15 Min
+        - 15-30 Min: 15-30 Min
+        - 30 Min-1 Hour: 30 Min -1 Hour
+        - ">1 Hour": "> 1 Hour"
+        - Total: Total
+      # Up-to-30-second buckets of the day and month percentage rows. The day row is
+      # orange when the sum of its < 1 Sec .. 16-30 Sec cells is less than the same sum
+      # on the month row, otherwise green. The month row is always yellow.
+      highlights:
+        - rows: ["TOTAL_FOR_DAY IN %"]
+          columns: [ACTION_TYPE, "<1 Sec", "1-5 Sec", "6-10 Sec", "11-15 Sec", "16-30 Sec"]
+          compare_to: "TOTAL_FOR_THE_MONTH IN %"
+          tone: good
+        - rows: ["TOTAL_FOR_THE_MONTH IN %"]
+          columns: [ACTION_TYPE, "<1 Sec", "1-5 Sec", "6-10 Sec", "11-15 Sec", "16-30 Sec"]
+          tone: month
+      footer: "For Any discrepancy, Please Reach Out to NOKIA OSS TEAM"
+    date_filter:
+      enabled: false
+      column: null          # TODO
+    timestamp_column: null  # TODO
+    status_column: null     # TODO
+    count_column: null      # TODO
+    description_column: null
+    reference_column: null
+    max_rows: 50000
+    expected_columns: ["ACTION_TYPE", "Total"]
+    allowed_identifiers: []
+
+  cdfee:
+    # Nokia Live. Pending requests (ilink.pend) per request type and error bin, with a
+    # Total row (GROUP BY GROUPING SETS). SQL as given, unchanged.
+    display_name: "CDFEE"
+    source: ilink_reports_db
+    category: "Live"
+    enabled: true
+    refresh_frequency: "15m"  # live data: queried from the DB at most every 15 minutes
+    sql: |
+      SELECT
+          NVL(type, 'Total') AS type,
+          ipam_count,
+          bras_count,
+          gis_count,
+          altiplano_count,
+          wfm_count,
+          ldap_count,
+          huawei_count,
+          notification_count,
+          alu_ems_count,
+          tejas_count,
+          zte_count,
+          ims_count,
+          uiv_count,
+          (ipam_count + bras_count + gis_count + altiplano_count +
+              wfm_count + ldap_count + huawei_count + notification_count +
+              alu_ems_count + tejas_count + zte_count + ims_count + uiv_count ) AS total
+      FROM (
+          SELECT
+              b.type,
+              COUNT(CASE WHEN a.error_bin = 'IPAM' THEN 1 END) AS ipam_count,
+              COUNT(CASE WHEN a.error_bin = 'BRAS' THEN 1 END) AS bras_count,
+              COUNT(CASE WHEN a.error_bin = 'GIS' THEN 1 END) AS gis_count,
+              COUNT(CASE WHEN a.error_bin = 'ALTIPLANO' THEN 1 END) AS altiplano_count,
+              COUNT(CASE WHEN a.error_bin = 'WFM' THEN 1 END) AS wfm_count,
+              COUNT(CASE WHEN a.error_bin = 'LDAP' THEN 1 END) AS ldap_count,
+              COUNT(CASE WHEN a.error_bin = 'HUAWEI' THEN 1 END) AS huawei_count,
+              COUNT(CASE WHEN a.error_bin = 'Notification' THEN 1 END) AS notification_count,
+              COUNT(CASE WHEN a.error_bin = 'ALU_EMS' THEN 1 END) AS alu_ems_count,
+              COUNT(CASE WHEN a.error_bin = 'TEJAS' THEN 1 END) AS tejas_count,
+              COUNT(CASE WHEN a.error_bin = 'ZTE' THEN 1 END) AS zte_count,
+              COUNT(CASE WHEN a.error_bin = 'IMS' THEN 1 END) AS ims_count,
+              COUNT(CASE WHEN a.error_bin = 'UIV' THEN 1 END) AS uiv_count
+          FROM ilink.pend a
+          JOIN ilink.request_type b
+              ON a.rid = b.request_id
+          GROUP BY GROUPING SETS ((b.type), ())
+      )
+      ORDER BY
+      CASE WHEN type = 'Total' THEN 2 ELSE 1 END,
+      type
+    parameters: {}
+    in_totals: false          # counts of pending requests, not task records
+    table:
+      title: "CDFEE"
+      key_columns: [TYPE]
+      columns:
+        - TYPE: Type
+        - IPAM_COUNT: IPAM
+        - BRAS_COUNT: BRAS
+        - GIS_COUNT: GIS
+        - ALTIPLANO_COUNT: ALTIPLANO
+        - WFM_COUNT: WFM
+        - LDAP_COUNT: LDAP
+        - HUAWEI_COUNT: HUAWEI
+        - NOTIFICATION_COUNT: Notification
+        - ALU_EMS_COUNT: ALU_EMS
+        - TEJAS_COUNT: TEJAS
+        - ZTE_COUNT: ZTE
+        - IMS_COUNT: IMS
+        - UIV_COUNT: UIV
+        - TOTAL: Total
+    date_filter:
+      enabled: false
+      column: null
+    timestamp_column: null
+    status_column: null
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 5000
+    expected_columns: ["TYPE", "TOTAL"]
+    allowed_identifiers: []
+
+  order_count:
+    # Nokia Live. Orders per day by status, newest day first. SQL as given, unchanged.
+    display_name: "Complete Order Count for Day Status"
+    source: ilink_reports_db
+    category: "Live"
+    enabled: true
+    refresh_frequency: "15m"  # live data: queried from the DB at most every 15 minutes
+    sql: |
+      SELECT * FROM ILINK.ORDER_COUNT
+    parameters: {}
+    in_totals: false          # daily counts per status, not task records
+    table:
+      title: "COMPLETE ORDER COUNT FOR DAY STATUS"
+      key_columns: [REC_DATE]
+      columns:
+        - REC_DATE: REC_DATE
+        - TOTAL: TOTAL
+        - FAILED: FAILED
+        - SUCCESS: SUCCESS
+        - IN_QUEUE: IN_QUEUE
+        - PENDING: PENDING
+        - REJECTED: REJECTED
+        - PARTLY_FAILED: PARTLY_FAILED
+        - CANCELLED: CANCELLED
+      date_columns: [REC_DATE]      # shown as 02-Dec-2026
+      sort: {column: REC_DATE, order: desc}   # newest day first
+    date_filter:
+      enabled: false
+      column: null
+    timestamp_column: null
+    status_column: null
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 5000
+    expected_columns: ["REC_DATE", "TOTAL"]
+    allowed_identifiers: []
+
+  non_field_orders:
+    # Nokia Live. Today's non-field orders (CHANGE, CHANGE_LL_NUMBER, CHANGE_TECH_PLAN,
+    # CHANGE_OWNER) from ilink.order_stage with the time each request was received.
+    # Row-level: every column of order_stage is shown, newest request first.
+    # SQL as given (only the trailing ";" removed: the Oracle driver rejects it).
+    display_name: "Non-Field Orders"
+    source: ilink_reports_db
+    category: "Live"
+    enabled: true
+    refresh_frequency: "15m"  # live data: queried from the DB at most every 15 minutes
+    sql: |
+      WITH b AS (
+          SELECT /*+ MATERIALIZE */
+                 request_id,
+                 received_time
+          FROM ilink.sas_re_request_message
+          WHERE received_time >= TRUNC(SYSDATE)
+            AND received_time <  TRUNC(SYSDATE)+1
+      )
+      SELECT /*+ PARALLEL(32) */
+             a.*,
+             b.received_time
+      FROM ilink.order_stage a
+      JOIN b
+        ON a.request_id = b.request_id
+      WHERE a.action IN ('CHANGE_LL_NUMBER',
+                         'CHANGE',
+                         'CHANGE_TECH_PLAN',
+                         'CHANGE_OWNER')
+    parameters: {}
+    in_totals: false          # order rows of their own, not task records
+    table:
+      title: "NON-FIELD ORDERS"
+      key_columns: [REQUEST_ID]
+      columns: []             # empty: every column the query returns, in its order
+      date_columns: [RECEIVED_TIME]
+      date_format: "%d-%b-%Y %H:%M:%S"
+      sort: {column: RECEIVED_TIME, order: desc}   # newest request first
+    date_filter:
+      enabled: false          # the SQL already keeps today only
+      column: null
+    timestamp_column: null
+    status_column: null       # TODO: order_stage status column, for a Received/Complete/Pending summary
+    count_column: null
+    description_column: null
+    reference_column: null
+    max_rows: 20000
+    expected_columns: ["REQUEST_ID", "ACTION", "RECEIVED_TIME"]
+    allowed_identifiers: []
+
+

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Nokia Jobs · Order Repush (design)</title>
+<style>
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:#1A1D23;background:#F4F5F7}
+.wrap{display:flex;min-height:100vh} aside{width:260px;background:#fff;border-right:1px solid #E3E5EA;padding:12px 0}
+aside .sec{padding:12px 24px;font-weight:600} aside a{display:block;padding:10px 20px;margin:0 12px 0 34px;border-left:2px solid #E3E5EA;color:#3A3F4A;text-decoration:none;font-size:14px}
+aside a.on{background:#FDECEC;color:#C8001A;font-weight:700;box-shadow:inset 3px 0 0 #E40000}
+.main{flex:1;min-width:0;display:flex;flex-direction:column} header{height:64px;background:#E40000;color:#fff;display:flex;align-items:center;padding:0 24px;font-weight:700}
+.tabs{background:#fff;border-bottom:1px solid #E3E5EA;padding:0 24px;display:flex;gap:28px} .tabs span{height:52px;display:flex;align-items:center;font-weight:700;color:#C8001A;border-bottom:3px solid #E40000}
+.content{box-sizing:border-box;padding:24px;max-width:1500px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:28px;color:#C8001A} .sub{color:#5B6170;font-size:15px;margin:4px 0 0}
+.card{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:16px 18px} h2{font-size:17px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums} th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:#5B6170;padding:9px 10px;border-bottom:1px solid #E3E5EA;white-space:nowrap}
+td{padding:9px 10px;border-top:1px solid #E3E5EA;white-space:nowrap} .kv th{width:140px;border-top:1px solid #E3E5EA;border-bottom:0} .kv tr:first-child th,.kv tr:first-child td{border-top:0}
+.pill{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap} .f{display:flex;flex-direction:column;gap:4px;font-size:14px;flex:1;min-width:150px} .f input{height:40px;border:1px solid #C9CDD4;border-radius:8px;padding:0 10px;font-size:15px;background:#F7F8FA;color:#8A8F99}
+.btn{height:44px;padding:0 22px;border-radius:8px;border:0;background:#E9EAEE;color:#8A8F99;font-weight:700;font-size:15px}
+.err{background:#FDECEC;color:#8A0012;border-radius:8px;padding:10px 14px;font-size:14px;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px} .kpi{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:12px 16px;border-top:4px solid var(--c)} .kpi b{font-size:26px;display:block} .kpi span{font-size:13px;color:#5B6170}
+.note{font-size:13px;color:#5B6170}
+</style></head><body><div class="wrap">
+<aside><div class="sec">Overview</div><div class="sec">Nokia OSS</div>
+<a>Nokia Dashboards</a><a>Nokia Live</a><a class="on">Nokia Jobs</a><a>Nokia Jobs (Backup)</a>
+<div class="sec">Monitoring</div><div class="sec">Administration</div></aside>
+<div class="main"><header>Daily Operations Dashboard</header>
+<div class="tabs"><span>Order Repush</span></div>
+<div class="content">
+<div><h1>Nokia Jobs</h1><p class="sub">Nokia OSS · Jobs run by this app · Today <b>02-Dec-2026</b>, updated <b>11:40</b></p></div>
+<div class="card"><h2>Current activity</h2>
+<table class="kv">
+<tr><th>Status</th><td><span class="pill" style="background:#E8F1FB;color:#1F5FA8">Running</span></td></tr>
+<tr><th>Started by</th><td>asha.k</td></tr><tr><th>Since</th><td>02 Dec 2026 11:32:10</td></tr>
+<tr><th>From</th><td>02-DEC-26 10:00:00 AM</td></tr><tr><th>To</th><td>02-DEC-26 11:00:00 AM</td></tr>
+
+<tr><th>Now</th><td>Repushing missing orders: 21 of 42 (ORD82731190) <span class="note">(updated 02 Dec 2026 11:40:02)</span></td></tr>
+</table><p class="note">Running for 8m 12s · refreshed every 5 seconds · a run with no result after 240 min is shown as failed.</p></div>
+<div class="card"><h2>Start a repush</h2><p class="note" style="margin-top:-6px">Atom orders started between From and To that are missing in Nokia are sent to FlowOne again</p>
+<div class="row"><label class="f">From date<input value="02-12-2026"></label><label class="f">From time<input value="10:00"></label><label class="f">To date<input value="02-12-2026"></label><label class="f">To time<input value="11:00"></label></div>
+
+<div class="row" style="align-items:center"><button class="btn" disabled>Start repush</button>
+<div class="err">Another repush is running: started by <b>asha.k</b> at <b>02 Dec 2026 11:32:10</b> (02-DEC-26 10:00:00 AM to 02-DEC-26 11:00:00 AM). Only one repush can run at a time; start yours when it has finished.</div></div></div>
+<div class="card"><h2>Repush history</h2>
+<div class="kpis"><div class="kpi" style="--c:#2E86C1"><b>5</b><span>Repushes · last 7 days</span></div><div class="kpi" style="--c:#1E7B3A"><b>3</b><span>Succeeded</span></div><div class="kpi" style="--c:#C8001A"><b>1</b><span>Failed</span></div><div class="kpi" style="--c:#1E7B3A"><b>133</b><span>Orders repushed</span></div></div>
+<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Started</th><th>Finished</th><th>Duration</th><th>Started by</th><th>From</th><th>To</th><th>Mode</th><th>Status</th><th>Atom orders</th><th>Missing in Nokia</th><th>Repushed</th></tr></thead><tbody><tr><td>02 Dec 2026 11:32:10</td><td>—</td><td>8m 12s</td><td>asha.k</td><td>02-DEC-26 10:00:00 AM</td><td>02-DEC-26 11:00:00 AM</td><td>LIVE push</td><td><span class='pill' style='background:#E8F1FB;color:#1F5FA8'>Running</span></td><td></td><td></td><td></td></tr><tr><td>02 Dec 2026 09:05:41</td><td>02 Dec 2026 09:11:02</td><td>5m 21s</td><td>ravi.m</td><td>02-DEC-26 08:00:00 AM</td><td>02-DEC-26 09:00:00 AM</td><td>LIVE push</td><td><span class='pill' style='background:#E7F6EC;color:#1E7B3A'>Succeeded</span></td><td>4,812</td><td>37</td><td>35</td></tr><tr><td>02 Dec 2026 08:40:03</td><td>02 Dec 2026 08:43:30</td><td>3m 27s</td><td>ravi.m</td><td>02-DEC-26 08:00:00 AM</td><td>02-DEC-26 09:00:00 AM</td><td>Dry run</td><td><span class='pill' style='background:#E7F6EC;color:#1E7B3A'>Succeeded</span></td><td>4,812</td><td>37</td><td>37</td></tr><tr><td>01 Dec 2026 18:20:55</td><td>01 Dec 2026 18:21:10</td><td>15s</td><td>rajvinder</td><td>01-DEC-26 04:00:00 PM</td><td>01-DEC-26 06:00:00 PM</td><td>LIVE push</td><td><span class='pill' style='background:#FDECEC;color:#C8001A'>Failed</span></td><td></td><td></td><td></td></tr><tr><td>01 Dec 2026 14:02:18</td><td>01 Dec 2026 14:10:44</td><td>8m 26s</td><td>asha.k</td><td>01-DEC-26 12:00:00 PM</td><td>01-DEC-26 02:00:00 PM</td><td>LIVE push</td><td><span class='pill' style='background:#E7F6EC;color:#1E7B3A'>Succeeded</span></td><td>9,377</td><td>64</td><td>61</td></tr></tbody></table></div>
+<p class="note">Newest first. Pick a run below to see its four result CSVs (Atom orders, Missing in Nokia, Repushed successfully, Full audit) with downloads.</p></div>
+</div></div></div></body></html>

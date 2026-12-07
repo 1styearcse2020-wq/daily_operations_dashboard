@@ -1,0 +1,454 @@
+/* ==========================================================================
+   Daily Operations Dashboard - base stylesheet (shared by every theme)
+   Uses only CSS variables generated from themes/<name>/theme.yaml:
+     --color-*   brand + surfaces      --status-*  state colours
+     --radius-*  corner radii          --chart-*   chart helpers
+     --font-family
+   Brand-specific tweaks belong in themes/<name>/theme.css, not here.
+   ========================================================================== */
+
+/* ---- App frame --------------------------------------------------------- */
+html, body, .stApp, [data-testid="stAppViewContainer"] {
+  font-family: var(--font-family);
+  background: var(--color-page-bg);
+  color: var(--color-text);
+}
+/* Text elements only: never span/div, so Material icon fonts keep working */
+.stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp button,
+.stApp input, .stApp select, .stApp textarea, .stApp td, .stApp th,
+[data-testid="stMarkdownContainer"], [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
+  font-family: var(--font-family);
+}
+[data-testid="stHeader"] { background: transparent; height: 0; }
+/* Keep Streamlit's toolbar: since Streamlit 1.50 it holds the "open sidebar" button
+   (stExpandSidebarButton). Hiding the whole toolbar left no way to bring the left
+   navigation back once the sidebar was collapsed. Hide only its other items. */
+[data-testid="stDecoration"], [data-testid="stStatusWidget"],
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"],
+[data-testid="stHeaderLogo"] { display: none !important; }
+[data-testid="stMainBlockContainer"], .block-container {
+  padding: 0 24px 0 24px;
+  max-width: 1400px;
+}
+
+/* ---- Top header band (rendered by src/ui_components.render_app_header) -- */
+.st-key-app-header {
+  background: var(--color-header-bg);
+  color: var(--color-header-fg);
+  /* Bleed to the edges of the main column (it has 24px side padding) and
+     cancel the 16px gap Streamlit leaves above the first element. */
+  margin: 0 -24px 0 -24px;
+  width: calc(100% + 48px) !important;
+  max-width: none;
+  padding: 10px 24px;
+  min-height: 64px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  justify-content: center;
+}
+/* Keep the header on screen while the page scrolls. Streamlit wraps the container in
+   a wrapper only as tall as the header, so the wrapper is what must stick. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-app-header),
+[data-testid="stElementContainer"]:has(> .st-key-app-header) {
+  position: sticky; top: 0; z-index: 990;
+  margin-top: -16px; margin-bottom: 8px;   /* cancel the gap Streamlit leaves above the first element */
+}
+/* One line: every item centred on the same axis, no stray paragraph margins */
+.st-key-app-header [data-testid="stHorizontalBlock"] { align-items: center; gap: 16px; flex-wrap: nowrap; }
+.st-key-app-header [data-testid="stColumn"] { display: flex; align-items: center; min-width: 0; }
+.st-key-app-header [data-testid="stColumn"] > div,
+.st-key-app-header [data-testid="stVerticalBlock"] { gap: 0; justify-content: center; width: 100%; }
+.st-key-app-header [data-testid="stElementContainer"],
+.st-key-app-header [data-testid="stMarkdown"],
+.st-key-app-header [data-testid="stMarkdownContainer"] { margin: 0 !important; display: flex; align-items: center; }
+.st-key-app-header [data-testid="stMarkdownContainer"] > div { width: 100%; }
+.st-key-app-header p { margin: 0 !important; line-height: 1.2; }
+.st-key-app-header [data-testid="stPageLink"], .st-key-app-header .stPageLink,
+.st-key-app-header [data-testid="stButton"] { margin: 0 !important; display: flex; justify-content: flex-end; width: 100%; }
+.st-key-app-header .user-chip, .st-key-app-header .app-header-meta { height: 40px; display: flex; align-items: center; }
+.st-key-app-header .app-header-meta { justify-content: flex-end; }
+.st-key-logout-btn button { height: 40px; min-height: 40px; }
+.st-key-app-header p, .st-key-app-header span { color: var(--color-header-fg); }
+.app-header-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+.app-header-meta { font-size: 13px; text-align: right; white-space: nowrap; opacity: 0.95; line-height: 1.3; }
+
+/* System Highlights button in the header */
+.st-key-hl-link a, .st-key-hl-link-active a {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-control, 8px);
+  background: rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+  white-space: nowrap;
+  justify-content: center;
+}
+.st-key-hl-link a p, .st-key-hl-link a span { color: var(--color-header-fg) !important; font-weight: 700; }
+.st-key-hl-link a:hover { background: rgba(255, 255, 255, 0.26); }
+.st-key-hl-link-active a { background: var(--color-surface); }
+.st-key-hl-link-active a p, .st-key-hl-link-active a span { color: var(--color-primary-dark) !important; font-weight: 700; }
+.st-key-hl-link a [data-testid="stIconMaterial"], .st-key-hl-link-active a [data-testid="stIconMaterial"] { color: inherit; }
+
+/* ---- Sidebar ----------------------------------------------------------- */
+[data-testid="stSidebar"] {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+[data-testid="stSidebarHeader"] { border-bottom: 1px solid var(--color-border); padding-bottom: 12px; }
+[data-testid="stSidebarNav"] a, [data-testid="stSidebarNavLink"] {
+  border-radius: 0 var(--radius-control, 8px) var(--radius-control, 8px) 0;
+  font-weight: 600;
+}
+[data-testid="stSidebarNav"] a span, [data-testid="stSidebarNavLink"] span { color: var(--color-text); }
+[data-testid="stSidebarNavLink"][aria-current="page"], [data-testid="stSidebarNav"] a[aria-current="page"] {
+  background: var(--color-primary-soft);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+[data-testid="stSidebarNavLink"][aria-current="page"] span,
+[data-testid="stSidebarNav"] a[aria-current="page"] span { color: var(--color-primary-dark); font-weight: 700; }
+
+/* ---- Typography -------------------------------------------------------- */
+.stApp h1 { color: var(--color-primary-dark); font-weight: 800; font-size: 28px; padding: 8px 0 0; }
+.stApp h2, .stApp h3 { color: var(--color-text); font-weight: 700; }
+.stApp h2 { font-size: 20px; }
+.stApp h3 { font-size: 17px; }
+[data-testid="stCaptionContainer"] { color: var(--color-text-muted); }
+.stApp a { color: var(--color-primary-dark); }
+
+/* ---- Buttons & inputs -------------------------------------------------- */
+.stButton button[kind="primary"], .stDownloadButton button[kind="primary"],
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  border-radius: var(--radius-control, 8px);
+}
+[data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-on-primary);
+}
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondaryFormSubmit"] {
+  border-radius: var(--radius-control, 8px);
+  border-color: var(--color-border-strong);
+  font-weight: 600;
+}
+[data-testid="stBaseButton-primary"]:disabled { background: var(--color-border-strong); border-color: var(--color-border-strong); }
+
+/* ---- Cards, tiles, panels --------------------------------------------- */
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--kpi-accent, var(--color-border-strong));
+  border-radius: var(--radius-card, 12px);
+  padding: 14px 16px;
+  min-height: 104px;
+  box-sizing: border-box;
+}
+.kpi-card.accent-info { --kpi-accent: var(--status-info); }
+.kpi-card.accent-healthy { --kpi-accent: var(--status-healthy); }
+.kpi-card.accent-failed { --kpi-accent: var(--status-failed-mark); }
+.kpi-card.accent-warning { --kpi-accent: var(--status-warning-mark); }
+.kpi-card.accent-disabled { --kpi-accent: var(--color-border-strong); }
+.kpi-label { font-size: 14px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 4px; }
+.kpi-value { font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.kpi-note { font-size: 12.5px; color: var(--color-text-muted); margin-top: 2px; }
+
+/* Bordered st.container(border=True) blocks act as panels */
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: var(--radius-card, 12px); }
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) { background: var(--color-surface); }
+[class*="st-key-panel"] {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 12px);
+  padding: 16px 20px;
+}
+[data-testid="stPlotlyChart"] {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 12px);
+  padding: 8px;
+}
+
+/* ---- Status pills ------------------------------------------------------ */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 10px; border-radius: var(--radius-pill, 12px);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  background: var(--status-disabled-bg); color: var(--status-disabled);
+}
+.pill.healthy { background: var(--status-healthy-bg); color: var(--status-healthy); }
+.pill.failed { background: var(--status-failed-bg); color: var(--status-failed); }
+.pill.warning { background: var(--status-warning-bg); color: var(--status-warning); }
+.pill.info { background: var(--status-info-bg); color: var(--status-info); }
+.pill.disabled { background: var(--status-disabled-bg); color: var(--status-disabled); }
+
+/* ---- Attention strip (Overview -> System Highlights) ------------------- */
+.st-key-attention-strip {
+  background: var(--status-failed-bg);
+  border: 1px solid var(--status-failed-mark);
+  border-radius: 10px;
+  padding: 8px 16px;
+}
+.st-key-attention-strip [data-testid="stHorizontalBlock"] { align-items: center; }
+.attention-title { color: var(--status-failed); font-weight: 700; font-size: 15px; }
+.attention-text { color: var(--color-text-secondary); font-size: 14px; }
+.st-key-attention-strip a p { color: var(--color-primary-dark) !important; font-weight: 700; text-decoration: underline; }
+
+/* ---- System Highlights ------------------------------------------------- */
+[class*="st-key-hl-failed-row"] {
+  background: var(--status-failed-bg);
+  border: 1px solid var(--status-failed-mark);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+[class*="st-key-hl-failed-row"] [data-testid="stHorizontalBlock"] { align-items: center; }
+[class*="st-key-hl-ok-row"] {
+  background: var(--status-healthy-bg);
+  border: 1px solid var(--status-healthy);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+[class*="st-key-hl-report"] {
+  background: var(--color-surface);
+  border: 2px solid var(--status-failed-mark);
+  box-shadow: 0 0 0 3px var(--status-failed-bg);
+  border-radius: var(--radius-card, 12px);
+  padding: 16px 20px;
+}
+[class*="st-key-hl-graph-"] {
+  background: var(--color-surface-alt, var(--color-page-bg));
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+[class*="st-key-hl-graph-bad"] {
+  background: var(--status-failed-bg);
+  border: 2px solid var(--status-failed-mark);
+}
+[class*="st-key-hl-graph-"] [data-testid="stPlotlyChart"] { border: 0; padding: 0; background: transparent; }
+.hl-row-title { font-weight: 700; color: var(--color-text); }
+.hl-row-sub { font-size: 13px; color: var(--color-text-muted); }
+.hl-row-error { font-size: 14px; color: var(--color-text-secondary); }
+.hl-graph-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.hl-cond { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--color-text-secondary); margin: 2px 0; }
+.hl-cond-mark { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.hl-cond-mark.ok { background: var(--status-healthy-bg); color: var(--status-healthy); }
+.hl-cond-mark.bad { background: var(--status-failed-bg); color: var(--status-failed); }
+.hl-cond-mark.err { background: var(--status-warning-bg); color: var(--status-warning); }
+.hl-note { font-size: 13px; color: var(--color-text-muted); }
+.hl-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.hl-section-head h2 { margin: 0; }
+
+/* ---- Footer ------------------------------------------------------------ */
+.app-footer {
+  margin: 32px -24px 0 -24px;
+  padding: 12px 24px;
+  background: var(--color-footer-bg);
+  color: var(--color-footer-fg);
+  font-size: 13px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+}
+.hl-right { text-align: right; }
+
+/* ===================================================================== */
+/* Sign-in and first-sign-in screens                                      */
+/* ===================================================================== */
+[data-testid="stMainBlockContainer"]:has(.st-key-login-page),
+[data-testid="stMainBlockContainer"]:has(.st-key-setpw-page) {
+  padding: 0 !important; max-width: none !important;
+}
+.stApp:has(.st-key-login-page), .stApp:has(.st-key-login-page) [data-testid="stAppViewContainer"],
+.stApp:has(.st-key-login-page) [data-testid="stMain"] { background: var(--color-surface); }
+.st-key-login-page, .st-key-setpw-page { margin-top: -16px; }
+.st-key-login-page [data-testid="stHorizontalBlock"] { gap: 0; min-height: calc(100vh - 46px); }
+.st-key-login-brand {
+  background: var(--color-primary); color: var(--color-on-primary);
+  min-height: calc(100vh - 46px); padding: 56px 64px; box-sizing: border-box;
+  justify-content: space-between;
+}
+.st-key-login-brand * { color: var(--color-on-primary); }
+.auth-brand-logo { display: inline-block; background: var(--color-surface); border-radius: var(--radius-card, 12px); padding: 16px 20px; }
+.auth-brand-logo .auth-logo { height: 36px; }
+.auth-headline { font-size: 44px !important; font-weight: 800 !important; margin: 25vh 0 0 0 !important; line-height: 1.15 !important; }
+.auth-points { list-style: none; padding: 0; margin: 22vh 0 0 0; font-size: 16px; }
+.auth-points li { margin: 10px 0; padding-left: 28px; position: relative; }
+.auth-points li::before { content: "●"; position: absolute; left: 4px; font-size: 10px; top: 4px; opacity: 0.85; }
+.st-key-login-form {
+  max-width: 440px; margin: 0 auto; padding: 18vh 24px 40px; box-sizing: border-box; width: 100%;
+}
+.auth-logo { height: 44px; width: auto; display: block; }
+.auth-wordmark { font-size: 28px; font-weight: 800; color: var(--color-primary); }
+.auth-title { font-size: 30px !important; font-weight: 800 !important; margin: 18px 0 4px 0 !important; padding: 0 !important; color: var(--color-text) !important; }
+.auth-sub { color: var(--color-text-secondary, var(--color-text-muted)); margin: 0 0 14px 0; }
+.auth-help { color: var(--color-text-muted); font-size: 14px; margin-top: 16px; }
+.auth-eyebrow { color: var(--color-primary-dark); font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; }
+.auth-banner { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; margin: 6px 0 14px 0; font-size: 15px; }
+.auth-banner.bad  { background: var(--status-failed-bg);  color: var(--status-failed);  border: 1px solid var(--status-failed-mark); }
+.auth-banner.info { background: var(--status-info-bg);    color: var(--status-info);    border: 1px solid var(--status-info); }
+.auth-banner.ok   { background: var(--status-healthy-bg); color: var(--status-healthy); border: 1px solid var(--status-healthy); }
+.st-key-login-form [data-testid="stFormSubmitButton"] button,
+.st-key-setpw-card .stButton button[kind="primary"] { height: 48px; font-size: 17px; font-weight: 700; }
+.st-key-login-form input, .st-key-setpw-card input { height: 46px; font-size: 16px; }
+.auth-footer { margin: 0 !important; }
+.st-key-setpw-page > div:first-child { padding: 12px 24px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.st-key-setpw-card {
+  max-width: 520px; margin: 40px auto; background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-card, 12px); padding: 28px 32px;
+}
+.auth-rules { background: var(--color-surface-alt, var(--color-page-bg)); border-radius: 10px; padding: 12px 16px; margin: 4px 0 14px 0; font-size: 15px; }
+.auth-rules ul { list-style: none; padding: 0; margin: 6px 0 0 0; }
+.auth-rules li { color: var(--color-text-muted); margin: 4px 0; }
+.auth-rules li.ok { color: var(--status-healthy); font-weight: 600; }
+
+/* ===================================================================== */
+/* Header: signed-in user + Logout                                        */
+/* ===================================================================== */
+.user-chip { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-surface); color: var(--color-primary-dark); font-weight: 800; font-size: 13px; flex: 0 0 auto;
+}
+.user-avatar.soft { background: var(--color-surface-alt, var(--color-page-bg)); color: var(--color-text-secondary, var(--color-text)); border: 1px solid var(--color-border); }
+.user-meta { display: flex; flex-direction: column; line-height: 1.15; }
+.st-key-app-header .user-name { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.st-key-app-header .user-role { font-size: 13px; opacity: 0.9; }
+.st-key-logout-btn button {
+  background: transparent !important; color: var(--color-header-fg) !important;
+  border: 1.5px solid var(--color-header-fg) !important; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+}
+.st-key-logout-btn button p, .st-key-logout-btn button span { color: var(--color-header-fg) !important; }
+
+/* ===================================================================== */
+/* Users & roles                                                           */
+/* ===================================================================== */
+.st-key-user-table { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card, 12px); padding: 8px 16px; }
+.st-key-user-table [data-testid="stHorizontalBlock"] { border-bottom: 1px solid var(--color-border); padding: 6px 0; }
+.ut-head { font-weight: 700; color: var(--color-text-secondary, var(--color-text)); }
+.ut-user { display: flex; align-items: center; gap: 12px; }
+.ut-sub { color: var(--color-text-muted); font-size: 14px; }
+.role-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card, 12px); padding: 16px 20px; min-height: 130px; }
+.role-card-head { display: flex; justify-content: space-between; align-items: center; color: var(--color-text-muted); font-size: 14px; }
+.role-card-name { font-weight: 700; margin-top: 8px; }
+.role-card p { color: var(--color-text-secondary, var(--color-text)); margin: 4px 0 0 0; }
+.role-card-foot { border-top: 1px solid var(--color-border); margin-top: 10px; padding-top: 8px; font-size: 13.5px; color: var(--color-text-muted); }
+.resp-custom { color: #7A5A00; font-weight: 600; }
+.resp-note { font-size: 13.5px; color: var(--color-text-muted); }
+.st-key-temp-pw { background: var(--status-warning-bg); border-radius: 10px; padding: 12px 16px; margin: 8px 0; }
+.st-key-app-header .user-avatar { color: var(--color-primary-dark) !important; }
+.ut-user strong { line-height: 1.3; }
+.ut-user > span:last-child { line-height: 1.25; }
+/* Tabs in the brand colour */
+[data-testid="stTab"][aria-selected="true"] p { color: var(--color-primary-dark) !important; font-weight: 700; }
+[data-testid="stTab"] .react-aria-SelectionIndicator { background-color: var(--color-primary) !important; }
+[data-testid="stTab"] p { font-size: 16px; }
+
+/* Streamlit's own header sits over the top-right corner; let clicks reach our header
+   (Logout) while keeping the "open sidebar" button usable. */
+[data-testid="stHeader"] { pointer-events: none; }
+/* Streamlit gives its toolbar pointer-events: auto, and with the side panel collapsed the
+   toolbar spans the whole width over our header, blocking Logout and System Highlights.
+   Only the buttons themselves take clicks. */
+[data-testid="stHeader"] [data-testid="stToolbar"],
+[data-testid="stHeader"] [data-testid="stToolbar"] * { pointer-events: none !important; }
+[data-testid="stHeader"] [data-testid="stExpandSidebarButton"],
+[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] *,
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"],
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] *,
+[data-testid="stHeader"] [data-testid="stMainMenu"],
+[data-testid="stHeader"] [data-testid="stMainMenu"] * { pointer-events: auto !important; }
+/* "Open sidebar" button: sits over the left end of our red header band when the
+   sidebar is collapsed, so draw it in the header colours and leave it room. */
+[data-testid="stExpandSidebarButton"] {
+  position: fixed; top: 12px; left: 10px; z-index: 999991;
+  width: 40px; height: 40px; border-radius: var(--radius-control, 8px);
+  background: rgba(255, 255, 255, 0.16) !important; color: var(--color-header-fg) !important;
+}
+[data-testid="stExpandSidebarButton"]:hover { background: rgba(255, 255, 255, 0.28) !important; }
+[data-testid="stExpandSidebarButton"] span { color: var(--color-header-fg) !important; }
+.stApp:has([data-testid="stExpandSidebarButton"]) .st-key-app-header { padding-left: 64px; }
+/* No sidebar on the sign-in and set-password screens */
+.stApp:has(.st-key-login-page) [data-testid="stSidebar"],
+.stApp:has(.st-key-setpw-page) [data-testid="stSidebar"],
+.stApp:has(.st-key-login-page) [data-testid="stExpandSidebarButton"],
+.stApp:has(.st-key-setpw-page) [data-testid="stExpandSidebarButton"] { display: none !important; }
+
+/* ---- Daily report tables (src/daily_reports.py): one table per report, like the daily images */
+.rpt { border: 1px solid var(--report-grid); border-radius: var(--radius-control, 6px); overflow: hidden;
+       background: var(--report-cell-bg); margin: 4px 0 10px; }
+.rpt-title { background: var(--report-title-bg); color: var(--report-title-fg); text-align: center;
+             font-weight: 800; font-size: 1.35rem; letter-spacing: .02em; padding: 8px 12px;
+             border-bottom: 1px solid var(--report-grid); }
+.rpt-scroll { overflow-x: auto; }
+.rpt-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.rpt-table th { background: var(--report-head-bg); color: var(--report-head-fg); font-weight: 700;
+                padding: 5px 8px; border: 1px solid var(--report-grid); white-space: nowrap; text-align: center; }
+.rpt-table td { color: var(--report-cell-fg); padding: 3px 8px; border: 1px solid var(--report-grid);
+                text-align: center; white-space: nowrap; }
+.rpt-table td.rpt-good { background: var(--report-good-bg); color: var(--report-good-fg); }
+.rpt-table td.rpt-warn { background: var(--report-warn-bg); color: var(--report-warn-fg); }
+.rpt-table td.rpt-month { background: var(--report-month-bg); color: var(--report-month-fg); }
+/* Nokia ticket reports: Grand Total cells and the Automation % column */
+.rpt-table td.rpt-total { font-weight: 700; background: var(--report-head-bg); color: var(--report-head-fg); }
+.rpt-table td.rpt-kpi { font-weight: 700; background: #cfe8f5; color: #0b3a53; }
+.rpt[data-report^='ticket'] .rpt-table td:first-child { text-align: left; white-space: nowrap; }
+.rpt-foot { background: var(--report-foot-bg); color: var(--report-foot-fg); text-align: center;
+            font-weight: 700; padding: 5px 8px; border-top: 1px solid var(--report-grid); }
+.rpt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: .82rem;
+              color: var(--color-text-muted); margin: 2px 0 6px; }
+.rpt-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px;
+                  margin-right: 5px; border: 1px solid rgba(0,0,0,.25); }
+.rpt-legend .sw.good { background: var(--report-good-bg); }
+.rpt-legend .sw.warn { background: var(--report-warn-bg); }
+.rpt-legend .sw.month { background: var(--report-month-bg); }
+.rpt-d1 { font-weight: 600; }
+.rpt-d1.missing { color: var(--status-warning); }
+
+/* ---- Loading screen: only a loading icon ---------------------------------
+   While the app starts, while signing in, and until the first page after sign-in
+   has finished, the page is covered by the page background and a spinner
+   (app.py renders the .st-key-boot-loading marker only during those runs). */
+.stApp[data-test-script-state="running"]:has(.st-key-boot-loading)::before,
+.stApp[data-test-script-state="initial"]::before {
+  content: ""; position: fixed; inset: 0; z-index: 1000000; background: var(--color-page-bg);
+}
+.stApp[data-test-script-state="running"]:has(.st-key-boot-loading)::after,
+.stApp[data-test-script-state="initial"]::after {
+  content: ""; position: fixed; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  z-index: 1000001; border-radius: 50%; box-sizing: border-box;
+  border: 4px solid var(--color-primary-soft); border-top-color: var(--color-primary);
+  animation: boot-spin 0.8s linear infinite;
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+.st-key-boot-loading { display: none !important; }
+[data-testid="stElementContainer"]:has(> .st-key-boot-loading),
+[data-testid="stLayoutWrapper"]:has(> .st-key-boot-loading) { display: none !important; }
+
+/* Side panel collapsed: let the page (and the red header band) use the full width,
+   so the small logo button sits on the header band at the far left. */
+.stApp:has([data-testid="stExpandSidebarButton"]) [data-testid="stMainBlockContainer"] { max-width: none; }
+
+/* Older CSV data shown because the latest DB refresh is pending (src/ui_components.py) */
+.rpt-pending { background: var(--status-warning-bg); color: var(--status-warning);
+  border-left: 4px solid var(--status-warning-mark); border-radius: 6px;
+  padding: 8px 12px; margin: 4px 0 8px; font-size: .9rem; }
+.rpt-pending-tag { font-weight: 800; }
+
+/* ---- Nokia Jobs: one row per job (views/10_Nokia_Jobs.py) ---------------- */
+.jobs-table-wrap { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 12px); }
+.jobs-table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.jobs-table th { text-align: left; padding: 10px 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .5px;
+  text-transform: uppercase; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border);
+  white-space: nowrap; }
+.jobs-table td { padding: 10px 12px; border-top: 1px solid var(--color-border); vertical-align: middle; }
+.jobs-table td:nth-child(2), .jobs-table td:nth-child(3), .jobs-table td:nth-child(5),
+.jobs-table td:nth-child(6), .jobs-table td:nth-child(7), .jobs-table td:nth-child(8) { white-space: nowrap; }
+.jobs-table td:last-child { min-width: 240px; }
+.jobs-table code { font-size: 12px; }
+
+
+/* Nokia Jobs > Order Repush: the repush running now (label | value rows) */
+.jobs-table.repush-now th { width: 140px; border-top: 1px solid var(--color-border); vertical-align: middle; }
+.jobs-table.repush-now td { white-space: normal !important; min-width: 0 !important; }
+.jobs-table.repush-now tr:first-child th, .jobs-table.repush-now tr:first-child td { border-top: 0; }

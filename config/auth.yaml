@@ -1,0 +1,40 @@
+# Sign-in and user management settings. No secrets here: database credentials
+# come from environment variables named below (set them in .env).
+
+auth:
+  # Where users and the audit log are kept:
+  #   db  = database tables (see `database` below)
+  #   csv = CSV files in csv_folder (for testing / until the DB is ready)
+  # USER_STORE_MODE in .env overrides this value.
+  user_store: csv
+  csv_folder: data/user_accounts    # relative to the project root
+  # Starting users (Admin, L1, L2, Automation), copied into csv_folder the first
+  # time the app runs when csv_folder has no users.csv yet. Reset back to them with
+  #   python -m src.auth.manage reset-users
+  seed_users_file: config/users_seed.csv
+
+  idle_timeout_minutes: 15          # sign out after this long without activity
+  max_failed_attempts: 5            # failed sign-ins before the account is locked
+  lockout_minutes: 15               # lock duration (an admin can unlock sooner)
+  password_min_length: 12
+  password_max_length: 50
+  audit_retention_days: 365
+
+  db:
+    table_prefix: DOD_              # tables: DOD_USERS, DOD_AUDIT_LOG
+    create_tables: true             # create the tables on first use if missing
+                                    # (needs CREATE TABLE; or run sql/user_store_oracle.sql)
+    database:                       # a WRITABLE schema, not the read-only report account
+      display_name: "User store DB"
+      type: oracle                  # oracle | mysql | postgresql
+      dsn_env: USERS_DB_DSN
+      host_env: USERS_DB_HOST
+      port_env: USERS_DB_PORT
+      port: 1521
+      service_name_env: USERS_DB_SERVICE
+      username_env: USERS_DB_USERNAME
+      password_env: USERS_DB_PASSWORD
+      connection_timeout_seconds: 10
+      query_timeout_seconds: 30
+      pool_size: 2
+      max_overflow: 1

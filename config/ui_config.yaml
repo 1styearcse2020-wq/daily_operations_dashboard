@@ -1,0 +1,47 @@
+app:
+  title: "Daily Operations Dashboard"
+  theme: "airtel"                 # themes/airtel; override with THEME in .env
+  timezone: "Asia/Kolkata"        # IANA name. The original backend had no timezone.
+  cache_ttl_seconds: 300          # 5 minutes
+  max_display_rows: 5000          # rows rendered in tables
+  max_download_rows: 50000        # rows included in CSV downloads
+  max_parallel_workers: 6
+  bind_naive_datetimes: true      # Oracle DATE has no tz: bind local naive datetimes
+  # Data source mode (override with DATA_SOURCE_MODE in .env):
+  #   db  = query Oracle (needs the ILINK_DB_* values in .env)
+  #   csv = (default) offline mode, reads <csv_folder>/<query_id>.csv
+  #         (task_day.csv, task_night.csv, task_performance.csv, nonfield_order.csv,
+  #          the same files the original script wrote). The DB is not contacted.
+  data_source_mode: "csv"         # csv until the Oracle DB is set up; set DATA_SOURCE_MODE=db in .env to switch
+  csv_folder: "data"              # override with CSV_DATA_FOLDER; relative to project root
+  csv_encoding: "utf-8-sig"       # falls back to cp1252 for files saved by Excel
+  csv_required: false             # false = a missing CSV is skipped (shown Disabled), not Failed
+  # D-1 comparison for the report tables (MTD% / Failed MTD% colours)
+  history_folder: "data/history"  # every load saves <date>/<report>.csv; yesterday's is D-1
+  history_keep_days: 45           # older day folders are deleted
+  # DB mode: every SQL report is saved as <csv_folder>/<report>.csv (data/) and ALL users
+  # read those CSV files. The DB is queried again only when the refresh window has passed:
+  #   1d = once a day (first load after refresh_start_time), 12h, 4h, 30m, 1w ...
+  #   0  = every load (no caching, not recommended)
+  # A report can override it with refresh_frequency: in config/queries.yaml.
+  refresh_frequency: "1d"         # .env: DATA_REFRESH_FREQUENCY
+  refresh_start_time: "00:00"     # local time the windows start (.env: DATA_REFRESH_START_TIME)
+  refresh_retry_seconds: 900      # DB failed / returned no rows: last CSV is shown, retry after 15 min
+  fetch_lock_wait_seconds: 60     # others wait up to this long while one user fetches
+  fetch_wait_seconds: 45          # a page waits at most this long for the DB; slower fetches finish
+                                  # in the background and show on a later load (.env: FETCH_WAIT_SECONDS)
+  previous_day_folder: "data/previous"  # previous day's CSVs (backup); a new day's DB fetch moves the old CSV here
+  report_day_offset: 1            # reports show D-1: run on 26 Nov = data for 25 Nov, compared with 24 Nov
+
+logging:
+  directory: "logs"
+  file_name: "dashboard.log"
+  level: "INFO"
+  max_bytes: 5242880
+  backup_count: 5
+
+export:
+  data_folder: "data"             # preserved from the original backend (DATA_FOLDER)
+
+# Look and feel lives in theme packs (themes/<name>/), not here.
+# White label: create themes/<brand>/ and set app.theme or THEME in .env.

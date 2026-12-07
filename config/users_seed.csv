@@ -1,0 +1,5 @@
+username,full_name,role,email,enabled,must_change_password,password_hash,failed_attempts,locked_until,last_sign_in,session_version,created_at,updated_at,responsibilities
+admin,Dashboard Admin,Admin,,1,1,pbkdf2_sha256$600000$/TanOAES+miiOwuKzbcx/Q==$qt3JKsH4n2IX37xd/ij6UzU/IEClRh6UNAcMg3Qt8l4=,0,,,1,2026-11-23T12:02:54+00:00,2026-11-23T12:02:54+00:00,
+l1.user,L1 Support User,L1,,1,1,pbkdf2_sha256$600000$QopVRxAi+9rezm57O2ZrSQ==$k6XeLkAqXEun0diki4LCs6lPeO46UJFsniu2Mx67lvk=,0,,,1,2026-11-23T12:02:54+00:00,2026-11-23T12:02:54+00:00,
+l2.user,L2 Support User,L2,,1,1,pbkdf2_sha256$600000$SGhqPovw/lcPuaaImewjZQ==$CQ4r0rQEB1iaaH5erGF3CXHRcL5ioH4jp/U8EIsT+7A=,0,,,1,2026-11-23T12:02:54+00:00,2026-11-23T12:02:54+00:00,
+automation.user,Automation User,Automation,,1,1,pbkdf2_sha256$600000$yvc7LcB9WDET+GivC91YOw==$x4OEJuT7RTfPemTGnLKonPpPTPRp+KloY7UpX/K1pKA=,0,,,1,2026-11-23T12:02:54+00:00,2026-11-23T12:02:54+00:00,

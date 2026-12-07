@@ -1,0 +1,77 @@
+# Order Status page: the status of up to 50 orders in each system.
+#
+# One block per column of the result table, in column order. For each system:
+#   title:   column header on the page
+#   source:  a database id from config/databases.yaml (the connection to use)
+#   enabled: false until the real SQL and the connection are filled in. A system that
+#            is not enabled shows "Not set up" in its column (database mode only).
+#   sql:     ONE read-only SELECT. Write {order_numbers} where the list of order numbers
+#            goes: it is replaced by bind variables (:o1, :o2, ...), so the values are
+#            never pasted into the SQL. The query must return these columns:
+#              ORDER_NUMBER  the order number as the user typed it
+#              STATUS        the status shown on the page
+#              UPDATED_AT    optional; when an order has several rows, the newest is shown
+#            Use column aliases (AS ORDER_NUMBER ...) to match these names.
+#   csv:     CSV mode (data_source_mode: csv): the file in the CSV folder read instead of
+#            the database, with the same columns.
+#
+# TODO(user): replace each placeholder SQL with the real query, fill in the connection
+# in config/databases.yaml and .env, then set enabled: true.
+
+max_orders: 50
+query_timeout_seconds: 60
+
+systems:
+  siebel:
+    title: Siebel
+    source: siebel_db
+    enabled: false
+    csv: order_status/siebel.csv
+    sql: |
+      -- PLACEHOLDER: replace with the real Siebel order status query
+      SELECT ORDER_NUM   AS ORDER_NUMBER,
+             STATUS_CD   AS STATUS,
+             LAST_UPD    AS UPDATED_AT
+        FROM SIEBEL.S_ORDER
+       WHERE ORDER_NUM IN ({order_numbers})
+
+  atom:
+    title: Atom
+    source: atom_db
+    enabled: false
+    csv: order_status/atom.csv
+    sql: |
+      -- PLACEHOLDER: replace with the real Atom order status query
+      -- (OMHB01S2.TASKS / ORDR_NMBR are the table and order column the repush script uses)
+      SELECT ORDR_NMBR   AS ORDER_NUMBER,
+             STATUS      AS STATUS,
+             STRT_TMST   AS UPDATED_AT
+        FROM OMHB01S2.TASKS
+       WHERE ORDR_NMBR IN ({order_numbers})
+
+  nokia:
+    title: Nokia
+    source: nokia_db
+    enabled: false
+    csv: order_status/nokia.csv
+    sql: |
+      -- PLACEHOLDER: replace with the real Nokia order status query
+      -- (ilink.order_status_unique1 / BASE_ORDER are what the repush script checks)
+      SELECT BASE_ORDER  AS ORDER_NUMBER,
+             STATUS      AS STATUS,
+             UPDATED_ON  AS UPDATED_AT
+        FROM ilink.order_status_unique1
+       WHERE BASE_ORDER IN ({order_numbers})
+
+  airtel_works:
+    title: Airtel Works
+    source: airtel_works_db
+    enabled: false
+    csv: order_status/airtel_works.csv
+    sql: |
+      -- PLACEHOLDER: replace with the real Airtel Works order status query
+      SELECT ORDER_ID    AS ORDER_NUMBER,
+             ORDER_STATUS AS STATUS,
+             MODIFIED_ON AS UPDATED_AT
+        FROM AIRTELWORKS.ORDERS
+       WHERE ORDER_ID IN ({order_numbers})
