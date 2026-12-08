@@ -39,16 +39,11 @@ screens:
     title: Nokia Dashboards
     section: Nokia OSS
     icon: dashboard
-    view: stacked         # all four tables on one page
+    view: stacked         # task performance reports only
     reports:
       - report: task_performance
       - report: task_day
       - report: task_night
-      - report: nonfield_order
-    # Built from the raw ticket export (config/ticket_reports.yaml), shown below the tables:
-    #   ticket_ageing    ageing range x resolver group for D-1, with Automation %
-    #   ticket_category  tickets per resolver category, one column per stored day
-    ticket_reports: [ticket_ageing, ticket_category]
 
   nokia_live:
     # Nokia OSS > Nokia Live: live reports, refreshed often (refresh_frequency in

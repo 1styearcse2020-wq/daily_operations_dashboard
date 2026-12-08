@@ -25,16 +25,19 @@ def _write(tmp_path, screens):
 
 def test_shipped_layout_loads(cfg):
     lay = load_layout(cfg)
-    four = ["task_performance", "task_day", "task_night", "nonfield_order"]
+    tasks = ["task_performance", "task_day", "task_night"]
+    four = tasks + ["nonfield_order"]
     assert lay.screen("overview").reports == ()
     live = ["cdfee", "order_count", "non_field_orders"]
-    assert [p.report for p in lay.screen("nokia_dashboards").reports] == four
+    assert [p.report for p in lay.screen("nokia_dashboards").reports] == tasks
+    assert lay.screen("nokia_dashboards").ticket_reports == ()
     assert [p.report for p in lay.screen("report_breakdown").reports] == four + live
     assert [p.report for p in lay.screen("nokia_live").reports] == live
     for key in ("nokia_dashboards", "report_breakdown"):
         assert all(p.graphs == () for p in lay.screen(key).reports)   # one table, no graphs
     (dashboards,) = lay.custom_screens()                               # Nokia Graphs removed
     assert (dashboards.title, dashboards.section, dashboards.view) == ("Nokia Dashboards", "Nokia OSS", "stacked")
+    assert lay.screens_for_report("nonfield_order") == ["report_breakdown"]
     assert lay.screens_for_report("task_night") == ["nokia_dashboards", "report_breakdown"]
 
 
@@ -150,7 +153,7 @@ def test_breakdown_lists_only_layout_reports(summary_data, monkeypatch):
 
 
 @pytest.mark.parametrize("key, tabs", [("nokia_dashboards", 0)])
-def test_nokia_screens_render_the_four_tables(monkeypatch, tmp_path, key, tabs):
+def test_nokia_dashboard_renders_only_task_reports(monkeypatch, tmp_path, key, tabs):
     from pathlib import Path
     from src.auth.context import get_auth_service
     from tests.conftest import sign_in
@@ -173,7 +176,6 @@ def test_nokia_screens_render_the_four_tables(monkeypatch, tmp_path, key, tabs):
     at.run()
     dc.clear_cache()
     assert not at.exception, at.exception
-    assert _tables(at) == {"task_performance", "task_day", "task_night", "nonfield_order",
-                           "ticket_ageing", "ticket_category"}
+    assert _tables(at) == {"task_performance", "task_day", "task_night"}
     assert len(at.tabs) == tabs
     assert any("MTD compared with" in m.value for m in at.markdown)

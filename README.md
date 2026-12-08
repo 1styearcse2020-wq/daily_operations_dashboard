@@ -187,6 +187,14 @@ Overall report counts in the Overview totals (`in_totals: false` on the others).
 
 ## Database refresh schedule (DB mode): users read CSV files
 
+To export historical raw task rows for the previous 90 full days, run
+`python scripts/export_nokia_task_history.py` from the project root. It uses the
+Oracle connection settings in `.env` and writes only `task_performance.csv` under
+each date folder in `data/task_message_history/`. Export the shift reports separately
+when needed with `--report task_day` or `--report task_night`; shift rows are classified
+by `RECEIVED_TIME` (08:00-20:59 day, 21:00-07:59 night). `nonfield_order` is not
+included because its current report source has no historical date filter.
+
 In DB mode **every** SQL report in `config/queries.yaml` is served from a CSV file in
 `data/` (`data/task_performance.csv`, `data/task_day.csv`, ... the same files CSV mode
 reads). The database is queried only when the report's **refresh window** has passed:
